@@ -905,9 +905,8 @@ function followRoute(){if(!dest)return;const rt=findRoute(dest[0],dest[1]);if(!r
 function choosePlayer(){followRoute();
   if((P.want[0]||P.want[1])&&canGo(P,P.x+P.want[0],P.y+P.want[1]))P.d=P.want.slice();
   else if(!canGo(P,P.x+P.d[0],P.y+P.d[1])){
-    // auto-corner: if only one way on (besides turning back), take it
-    const open=Object.values(DIRS).filter(d=>!(d[0]===-P.d[0]&&d[1]===-P.d[1])&&canGo(P,P.x+d[0],P.y+d[1]));
-    P.d=(P.d[0]||P.d[1])&&open.length===1?open[0].slice():[0,0];if(P.d[0]||P.d[1])P.want=P.d.slice()}}
+    // real Pac-Man rule: at a wall the vessel stops and waits for the player's next direction
+    P.d=[0,0]}}
 function target(g){const pp=[P.x,P.y];
   if(g.st==='leave')return[7,4];
   if(g.kind==='pirate')return pp;
