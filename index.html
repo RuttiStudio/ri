@@ -814,6 +814,17 @@ body.alert .pad button.park{animation:spBlink .7s ease-in-out infinite!important
 
 /* who's who tiles: a soft tint instead of solid navy */
 @media (min-width:701px){body .wrap .info .legend li canvas{background:rgba(11,28,60,.14)!important;box-shadow:none!important}}
+
+/* desktop: click (or hover) a who's who tile to see a short description */
+@media (min-width:701px){
+ body .wrap .info .legend li{position:relative!important;cursor:pointer}
+ body .wrap .info .legend li small{display:block!important;position:absolute!important;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,4px);width:max-content;max-width:170px;
+  background:#0b1c3c!important;color:#fcf8eb!important;font:500 12.5px/1.35 Inter,sans-serif!important;padding:8px 11px!important;margin:0!important;border-radius:10px;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5;box-shadow:0 6px 18px rgba(11,28,60,.22);text-wrap:balance}
+ body .wrap .info .legend li small::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#0b1c3c}
+ body .wrap .info .legend li.open small,body .wrap .info .legend li:hover small,body .wrap .info .legend li:focus-visible small{opacity:1;transform:translate(-50%,0)}
+ body .wrap .info .legend li:focus-visible{outline:2px solid #0b1c3c;outline-offset:3px;border-radius:12px}
+}
 </style>
 <label id="hapL" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"><input type="checkbox" switch id="hapI" tabindex="-1"></label>
 <canvas id="bgSnow" aria-hidden="true"></canvas>
@@ -1258,6 +1269,12 @@ const DESC={'Pirates':'Chase you the hardest','Cargo thieves':'After what is in 
    k.globalAlpha=f.o;k.beginPath();k.arc(f.x+(reduce?0:Math.sin(t/1000*.9+f.ph)*10),f.y,f.r,0,7);k.fill()}
   k.globalAlpha=1;if(innerWidth>700)requestAnimationFrame(tick);else{k.clearRect(0,0,W,H);setTimeout(()=>requestAnimationFrame(tick),1000)}}
  requestAnimationFrame(tick)})();
+
+// desktop: tap a who's who tile to show its description
+(()=>{const lg=document.getElementById('legend');if(!lg)return;[...lg.children].forEach(li=>{li.tabIndex=0;li.setAttribute('role','button');
+ const t=()=>{const was=li.classList.contains('open');[...lg.children].forEach(x=>x.classList.remove('open'));if(!was)li.classList.add('open')};
+ li.addEventListener('click',e=>{e.stopPropagation();t()});li.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();t()}})});
+ document.addEventListener('click',()=>[...lg.children].forEach(x=>x.classList.remove('open')))})();
 </script>
 </body>
 </html>
