@@ -1012,7 +1012,7 @@ function obDraw(){if(!obOpen)return;const keep=cx;cx=obC;cx.setTransform(1,0,0,1
   cx.setTransform(3.6,0,0,3.6,110,104);STEPS[ob].d();cx.setTransform(1,0,0,1,0,0);cx=keep}
 function obClose(){resetTruck();obOpen=false;onb.hidden=true;if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   if(state==='paused'){state='play';return}score=0;lives=4;level=1;newLevel();state='ready';msgT=0}
-document.getElementById('onbNext').addEventListener('click',()=>{setTimeout(()=>{beep(880,.12,'sine',.05);setTimeout(()=>beep(1320,.16,'sine',.04),70)},0);if(ob<STEPS.length-1){ob++;obRender()}else obClose()});
+document.getElementById('onbNext').addEventListener('click',()=>{beep(880,.14,'triangle',.18);setTimeout(()=>beep(1320,.2,'triangle',.15),80);if(ob<STEPS.length-1){ob++;obRender()}else obClose()});
 document.getElementById('onbBack').addEventListener('click',()=>{if(ob>0){ob--;obRender()}});
 document.getElementById('onbSkip').addEventListener('click',obClose);
 document.getElementById('onbRoad').addEventListener('click',()=>{obOpen=false;onb.hidden=true;if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}score=0;lives=4;level=1;newLevel();roadDemo=true;startRoad()});
