@@ -46,7 +46,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 <body>
 <style>
 .wrap{max-width:760px;margin:0 auto;padding:clamp(16px,3vw,32px) 14px 40px}
-h1{font-family:new-kansas-extra-swash,sans-serif;font-size:clamp(40px,7vw,64px);line-height:1;margin:0;font-weight:700}
+h1{font-family:differently,Georgia,serif;font-size:clamp(40px,7vw,64px);line-height:1;margin:0;font-weight:700}
 .sub .sc{color:#fff;font-weight:600}
 .sub{margin:6px 0 16px;color:var(--mute)}
 .hud{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700;font-size:17px;margin-bottom:10px}
@@ -60,8 +60,8 @@ h1{font-family:new-kansas-extra-swash,sans-serif;font-size:clamp(40px,7vw,64px);
 canvas{display:block;width:100%;height:auto}
 .ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:16px;background:rgba(168,218,252,.97);color:#0b1c3c;overflow:auto}
 .ov[hidden]{display:none}
-.ov h2{font-family:"new-kansas",Georgia,serif;font-weight:700!important;letter-spacing:.01em;font-size:clamp(28px,6vw,40px);line-height:1.08;margin:0 0 10px;color:#0b1c3c}
-.ov .greet{font-family:new-kansas-extra-swash,sans-serif;font-size:32px;line-height:1.35;padding-top:14px;color:#a81d1d;margin:0 0 4px}
+.ov h2{font-family:"differently",Georgia,serif;font-weight:700!important;letter-spacing:.01em;font-size:clamp(28px,6vw,40px);line-height:1.08;margin:0 0 10px;color:#0b1c3c}
+.ov .greet{font-family:differently,Georgia,serif;font-size:32px;line-height:1.35;padding-top:14px;color:#a81d1d;margin:0 0 4px}
 .ov p{margin:0 0 18px;max-width:36ch}
 .onb{max-width:440px}.onb canvas{width:min(220px,26svh);height:auto;aspect-ratio:220/200;margin:0 auto 6px;display:block}
 @media(max-height:640px){.ov p{margin-bottom:12px!important;font-size:15px}.ov h2{margin-bottom:4px}}
@@ -153,7 +153,7 @@ body.alert .pad .park{background:#f2a5a5!important;border-color:#f2a5a5!importan
 
 /* desktop info card */
 .info{background:#fcf8eb;border-radius:24px;padding:24px 28px 26px;margin-top:16px}
-.info h3{font-family:"new-kansas",Georgia,serif;font-weight:700;font-size:22px;margin:0 0 14px}
+.info h3{font-family:"differently",Georgia,serif;font-weight:700;font-size:22px;margin:0 0 14px}
 .info h3+ul{margin-bottom:26px}.info ul:last-child{margin-bottom:0}
 .keyrows{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .keyrows li{display:flex;flex-direction:column;gap:8px;font-size:15px}
@@ -276,8 +276,8 @@ body.alert .pad .park{background:#f2a5a5!important;border-color:#f2a5a5!importan
 #onb #onbBack{position:absolute!important;right:calc(100% + 6px);top:0}
 
 /* Adobe Fonts: New Kansas for headings, New Kansas Extra Swash (italic) where the script was */
-h1,.ov .greet{font-family:new-kansas-extra-swash,sans-serif!important;font-style:italic!important;font-weight:500!important}
-.ov h2,.info h3{font-family:"new-kansas",Georgia,serif!important;font-weight:500!important}
+h1,.ov .greet{font-family:differently,Georgia,serif!important;font-style:normal!important;font-weight:500!important}
+.ov h2,.info h3{font-family:"differently",Georgia,serif!important;font-weight:500!important}
 
 #onb #onbP .how{display:block;text-wrap:balance}#onb #onbP .how+.how{margin-top:14px}
 #onb #onbP .how b{display:block;font-weight:600;color:#b7d98b;font-size:14px;margin-bottom:2px}
@@ -320,14 +320,14 @@ h1,.ov .greet{font-family:new-kansas-extra-swash,sans-serif!important;font-style
 
 /* one decorative line per screen: every title is set in the swash italic; no extra greeting line above it */
 .ov .greet{display:none!important}
-.ov h2,.info h3{font-family:new-kansas-extra-swash,sans-serif!important;font-style:italic!important;font-weight:500!important;font-variation-settings:normal!important;letter-spacing:0!important}
+.ov h2,.info h3{font-family:differently,Georgia,serif!important;font-style:normal!important;font-weight:500!important;font-variation-settings:normal!important;letter-spacing:0!important}
 .ov h2{font-size:clamp(40px,10.5vw,60px)!important;line-height:.98!important}
 #onb h2{margin-bottom:14px!important}
 .info h3{font-size:34px!important}
 #ov:has(#share:not([hidden])) h2{display:block!important;font-size:40px!important;margin-bottom:6px!important}
 
 /* titles in Differently (Adobe Fonts) */
-h1,.ov h2{font-family:new-kansas,Georgia,serif!important;font-weight:500!important;font-style:normal!important}
+h1,.ov h2{font-family:differently,Georgia,serif!important;font-weight:500!important;font-style:normal!important}
 
 /* desktop: clickable Park and Pause under the board */
 .dbar{display:flex;justify-content:center;gap:10px;margin:14px auto 0}
@@ -794,7 +794,7 @@ function scoreCard(){// 4:5 portrait (1080x1350): big in the LinkedIn and Instag
   cx.fillStyle='#0b1c3c';cx.fillRect(0,0,W,H);
   // soft round snow
   const clear=[[200,60,880,240],[350,260,730,750],[220,770,860,1290]];for(let i=0;i<60;i++){const x=(i*211+37)%W,y=(i*137+50)%(H-160),r=3+(i%3)*2.5;if(clear.some(([a,b,c,d])=>x>a-12&&x<c+12&&y>b-12&&y<d+12))continue;cx.fillStyle='#ffffff';cx.globalAlpha=.35+(i%3)*.2;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}cx.globalAlpha=1;
-  cx.textAlign='center';cx.fillStyle='#f2a5a5';cx.font='500 120px new-kansas,Georgia,serif';cx.fillText('Safe Passage',W/2,190);
+  cx.textAlign='center';cx.fillStyle='#f2a5a5';cx.font='500 120px differently,Georgia,serif';cx.fillText('Safe Passage',W/2,190);
   figTree(cx,W/2-78*2.1,310,2.1,1,false);
   const beat=chal&&score>chal.score&&chal.name;
   cx.font='700 72px Inter,sans-serif';cx.fillStyle='#b7d98b';
@@ -907,7 +907,7 @@ function drawSea(){drawMaze();if(pel)drawPel();
   if((state!=='dying'||Math.floor(msgT*8)%2)&&!(safe>0&&Math.floor(time*10)%2)){const[ax,ay]=pos(P),ang=P.d[0]||P.d[1]?Math.atan2(P.d[1],P.d[0]):Math.atan2(P.want[1],P.want[0]);
     const jg=GH.find(g=>g.kind==='jam'),jd=jg&&jg.st!=='house'?Math.hypot(ax-pos(jg)[0],ay-pos(jg)[1]):99;const wob=(state==='play'&&(P.d[0]||P.d[1])?Math.sin(time*14)*.06:0)+(jd<5?(Math.random()-.5)*.5:0);tanker(ax*T+T/2,ay*T+T/2,ang+wob,1)}
   if(pop){pop.t+=1/60;cx.globalAlpha=Math.max(0,1-pop.t);cx.fillStyle='#fff';cx.font='800 17px Inter';cx.textAlign='center';cx.fillText(pop.txt,pop.x*T+T/2,pop.y*T-6-pop.t*20);cx.globalAlpha=1;if(pop.t>1)pop=null}
-  if(state==='ready'){cx.fillStyle='#fff';cx.font='500 26px new-kansas,Georgia,serif';cx.textAlign='center';cx.fillText('Set sail!',7*T+T/2,8*T+T*.78)}
+  if(state==='ready'){cx.fillStyle='#fff';cx.font='500 26px differently,Georgia,serif';cx.textAlign='center';cx.fillText('Set sail!',7*T+T/2,8*T+T*.78)}
 }
 function figTree(k,x0,y0,sc,frac,glow){// Ruth's Figma tree: 163x190 triangle, apex at 76.7, trunk 39x18, star 84
   k.save();k.translate(x0,y0);k.scale(sc,sc);
@@ -933,7 +933,7 @@ function snowOv(dt){let sn,snc;if(!ov.hidden){sn=sn0;snc=snc0}else if(!document.
   FLK.forEach((f,i)=>{if(i>=55)return;f.y+=f.v*dt;if(f.y>1.02){f.y=-.02;f.x=Math.random()}const x=x0+f.x*(x1-x0)+Math.sin(time*.9+f.ph)*10,y=y0+f.y*(y1-y0);
     if(keep.some(k=>x>k.l&&x<k.r&&y>k.t&&y<k.b))return;snc.beginPath();snc.arc(x,y,f.r,0,7);snc.fill()});snc.globalAlpha=1}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();obDraw();snowOv(dt);requestAnimationFrame(loop)}
-newLevel();requestAnimationFrame(loop);try{document.fonts.load('500 30px "new-kansas"');document.fonts.load('500 30px new-kansas');document.fonts.load('italic 500 30px "new-kansas-extra-swash"')}catch(e){}
+newLevel();requestAnimationFrame(loop);try{document.fonts.load('500 30px "differently"');document.fonts.load('500 30px differently');document.fonts.load('500 60px differently')}catch(e){}
 ovB2.addEventListener('click',()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}score=0;lives=4;level=1;newLevel();roadDemo=true;startRoad()});
 // input
 const steer=n=>{if(DIRS[n]){dest=null;P.want=DIRS[n].slice();if(P.d[0]===-P.want[0]&&P.d[1]===-P.want[1]&&(P.d[0]||P.d[1])){P.x+=P.d[0];P.y+=P.d[1];P.x=(P.x+C)%C;P.p=1-P.p;P.d=P.want.slice()}}};
