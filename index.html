@@ -46,7 +46,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 <body>
 <style>
 .wrap{max-width:760px;margin:0 auto;padding:clamp(16px,3vw,32px) 14px 40px}
-h1{font-family:differently,Georgia,serif;font-size:clamp(40px,7vw,64px);line-height:1;margin:0;font-weight:700}
+h1{font-family:differently,Georgia,serif;font-feature-settings:"swsh" 1;font-size:clamp(40px,7vw,64px);line-height:1;margin:0;font-weight:700}
 .sub .sc{color:#fff;font-weight:600}
 .sub{margin:6px 0 16px;color:var(--mute)}
 .hud{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700;font-size:17px;margin-bottom:10px}
@@ -60,8 +60,8 @@ h1{font-family:differently,Georgia,serif;font-size:clamp(40px,7vw,64px);line-hei
 canvas{display:block;width:100%;height:auto}
 .ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:16px;background:rgba(168,218,252,.97);color:#0b1c3c;overflow:auto}
 .ov[hidden]{display:none}
-.ov h2{font-family:"differently",Georgia,serif;font-weight:700!important;letter-spacing:.01em;font-size:clamp(28px,6vw,40px);line-height:1.08;margin:0 0 10px;color:#0b1c3c}
-.ov .greet{font-family:differently,Georgia,serif;font-size:32px;line-height:1.35;padding-top:14px;color:#a81d1d;margin:0 0 4px}
+.ov h2{font-family:"differently",Georgia,serif;font-feature-settings:"swsh" 1;font-weight:700!important;letter-spacing:.01em;font-size:clamp(28px,6vw,40px);line-height:1.08;margin:0 0 10px;color:#0b1c3c}
+.ov .greet{font-family:differently,Georgia,serif;font-feature-settings:"swsh" 1;font-size:32px;line-height:1.35;padding-top:14px;color:#a81d1d;margin:0 0 4px}
 .ov p{margin:0 0 18px;max-width:36ch}
 .onb{max-width:440px}.onb canvas{width:min(220px,26svh);height:auto;aspect-ratio:220/200;margin:0 auto 6px;display:block}
 @media(max-height:640px){.ov p{margin-bottom:12px!important;font-size:15px}.ov h2{margin-bottom:4px}}
@@ -153,7 +153,7 @@ body.alert .pad .park{background:#f2a5a5!important;border-color:#f2a5a5!importan
 
 /* desktop info card */
 .info{background:#fcf8eb;border-radius:24px;padding:24px 28px 26px;margin-top:16px}
-.info h3{font-family:"differently",Georgia,serif;font-weight:700;font-size:22px;margin:0 0 14px}
+.info h3{font-family:"differently",Georgia,serif;font-feature-settings:"swsh" 1;font-weight:700;font-size:22px;margin:0 0 14px}
 .info h3+ul{margin-bottom:26px}.info ul:last-child{margin-bottom:0}
 .keyrows{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .keyrows li{display:flex;flex-direction:column;gap:8px;font-size:15px}
@@ -276,8 +276,8 @@ body.alert .pad .park{background:#f2a5a5!important;border-color:#f2a5a5!importan
 #onb #onbBack{position:absolute!important;right:calc(100% + 6px);top:0}
 
 /* Adobe Fonts: New Kansas for headings, New Kansas Extra Swash (italic) where the script was */
-h1,.ov .greet{font-family:differently,Georgia,serif!important;font-style:normal!important;font-weight:500!important}
-.ov h2,.info h3{font-family:"differently",Georgia,serif!important;font-weight:500!important}
+h1,.ov .greet{font-family:differently,Georgia,serif!important;font-feature-settings:"swsh" 1;font-style:normal!important;font-weight:500!important}
+.ov h2,.info h3{font-family:"differently",Georgia,serif!important;font-feature-settings:"swsh" 1;font-weight:500!important}
 
 #onb #onbP .how{display:block;text-wrap:balance}#onb #onbP .how+.how{margin-top:14px}
 #onb #onbP .how b{display:block;font-weight:600;color:#b7d98b;font-size:14px;margin-bottom:2px}
@@ -320,14 +320,14 @@ h1,.ov .greet{font-family:differently,Georgia,serif!important;font-style:normal!
 
 /* one decorative line per screen: every title is set in the swash italic; no extra greeting line above it */
 .ov .greet{display:none!important}
-.ov h2,.info h3{font-family:differently,Georgia,serif!important;font-style:normal!important;font-weight:500!important;font-variation-settings:normal!important;letter-spacing:0!important}
+.ov h2,.info h3{font-family:differently,Georgia,serif!important;font-feature-settings:"swsh" 1;font-style:normal!important;font-weight:500!important;font-variation-settings:normal!important;letter-spacing:0!important}
 .ov h2{font-size:clamp(40px,10.5vw,60px)!important;line-height:.98!important}
 #onb h2{margin-bottom:14px!important}
 .info h3{font-size:34px!important}
 #ov:has(#share:not([hidden])) h2{display:block!important;font-size:40px!important;margin-bottom:6px!important}
 
 /* titles in Differently (Adobe Fonts) */
-h1,.ov h2{font-family:differently,Georgia,serif!important;font-weight:500!important;font-style:normal!important}
+h1,.ov h2{font-family:differently,Georgia,serif!important;font-feature-settings:"swsh" 1;font-weight:500!important;font-style:normal!important}
 
 /* desktop: clickable Park and Pause under the board */
 .dbar{display:flex;justify-content:center;gap:10px;margin:14px auto 0}
