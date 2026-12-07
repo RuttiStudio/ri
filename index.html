@@ -609,6 +609,22 @@ body.alert .keyrows [data-act=park] .caps kbd{background:#0b1c3c!important;color
 #onb .onb>canvas{flex:0 1 auto!important;min-height:56px;object-fit:contain}
 #onb .sndBar{margin-top:8px!important}
 #onb a.onbLogo{display:block;color:#fcf8eb;text-decoration:none}.hdLogo{color:inherit;display:inline-flex;text-decoration:none}a.onbLogo:hover,.hdLogo:hover{opacity:.75}
+
+/* mobile: a bigger board, edge to edge */
+@media (max-width:700px){
+ .wrap{padding-left:6px!important;padding-right:6px!important;padding-top:12px!important;--gw:min(100%,calc((100svh - 292px)*0.946))!important}
+ .top{margin-bottom:12px!important}
+ .stat{margin-bottom:8px!important}
+}
+@media (max-width:700px) and (max-height:760px){
+ .pad{grid-template-rows:52px 52px!important;grid-template-columns:1fr 1fr 1fr 54px!important}
+ .pad .park,.pad .pz{width:54px!important;height:54px!important}
+ .top h1{font-size:26px!important}
+ .ttl .sub{margin-top:4px!important}
+ .stat .c b,.stat #score,.stat #lvl,.stat #treeL{font-size:20px!important}
+ .wrap{--gw:min(100%,calc((100svh - 300px)*0.946))!important}
+}
+
 </style>
 <label id="hapL" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"><input type="checkbox" switch id="hapI" tabindex="-1"></label>
 <div class="wrap">
