@@ -1231,8 +1231,8 @@ const lg=document.getElementById('legend'),starI=()=>pin(15,15,1.1);
 const DESC={'Pirates':'Chase you the hardest','Cargo thieves':'After what is in your hold'};
 [...GH.map(g=>[g.name,()=>ghost(g,15,19,g.col,g.eye)]),['Christmas light: 10 points each',()=>gift(15,15,9)],['RI alert: now you hunt the risks',starI]].forEach(([n,f])=>{
   const [nm,ds]=n.includes(':')?n.split(/:\s*/):[n,DESC[n]||''];
-  const li=document.createElement('li'),c=document.createElement('canvas');c.width=90;c.height=90;const tx=document.createElement('span');tx.innerHTML=`<b>${nm}</b><small>${ds.charAt(0).toUpperCase()+ds.slice(1)}</small>`;li.append(c,tx);lg.appendChild(li);
-  const keep=cx;cx=c.getContext('2d');cx.scale(3,3);cx.translate(15,15);cx.scale(.62,.62);cx.translate(-15,-15);f();cx=keep});
+  const li=document.createElement('li'),c=document.createElement('canvas');c.width=192;c.height=192;const tx=document.createElement('span');tx.innerHTML=`<b>${nm}</b><small>${ds.charAt(0).toUpperCase()+ds.slice(1)}</small>`;li.append(c,tx);lg.appendChild(li);
+  const keep=cx;cx=c.getContext('2d');cx.scale(6.4,6.4);cx.translate(15,15);cx.scale(.5,.5);cx.translate(-15,-15);f();cx=keep});
 }
 
 // desktop: slow, subtle snow on the light blue sides, kept clear of the game column
@@ -1240,14 +1240,14 @@ const DESC={'Pirates':'Chase you the hardest','Cargo thieves':'After what is in 
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function col(){const w=document.querySelector('.wrap');const r=w?w.getBoundingClientRect():{left:W/2,right:W/2};return [r.left-24,r.right+24]}
  function spawn(y){const [a,b]=col();const side=Math.random()<.5;const left=Math.max(0,a),right=Math.max(0,W-b);const span=side?left:right;if(span<10)return null;
-  const x=side?Math.random()*left:b+Math.random()*right;return {x,y:y??Math.random()*H,r:1.2+Math.random()*2.6,v:8+Math.random()*16,dx:(Math.random()-.5)*6,ph:Math.random()*6.28,o:.35+Math.random()*.45}}
+  const x=side?Math.random()*left:b+Math.random()*right;return {x,y:y??Math.random()*H,r:1+Math.random()*2.6,v:(.03+Math.random()*.06)*H,ph:Math.random()*6,o:.95}}
  function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;k.setTransform(dpr,0,0,dpr,0,0);
-  const n=Math.round(Math.max(0,W-560)/14);fl=[];for(let i=0;i<n;i++){const f=spawn();if(f)fl.push(f)}}
+  const n=Math.round(Math.max(0,W-560)*H/26000);fl=[];for(let i=0;i<n;i++){const f=spawn();if(f)fl.push(f)}}
  addEventListener('resize',size);size();let last=performance.now();
  function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;k.clearRect(0,0,W,H);k.fillStyle='#ffffff';
-  for(let i=0;i<fl.length;i++){const f=fl[i];if(!reduce){f.y+=f.v*dt;f.ph+=dt*.6;f.x+=Math.sin(f.ph)*f.dx*dt}
+  for(let i=0;i<fl.length;i++){const f=fl[i];if(!reduce){f.y+=f.v*dt}
    if(f.y>H+6){const g=spawn(-6);if(g)fl[i]=g;else f.y=-6;continue}
-   k.globalAlpha=f.o;k.beginPath();k.arc(f.x,f.y,f.r,0,7);k.fill()}
+   k.globalAlpha=f.o;k.beginPath();k.arc(f.x+(reduce?0:Math.sin(t/1000*.9+f.ph)*10),f.y,f.r,0,7);k.fill()}
   k.globalAlpha=1;if(innerWidth>700)requestAnimationFrame(tick);else{k.clearRect(0,0,W,H);setTimeout(()=>requestAnimationFrame(tick),1000)}}
  requestAnimationFrame(tick)})();
 </script>
