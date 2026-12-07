@@ -631,7 +631,7 @@ body.alert .keyrows [data-act=park] .caps kbd{background:#0b1c3c!important;color
       <p class="greet" id="onbG"></p><p class="chal" id="onbC2" hidden></p><p class="onbStep" id="onbS"></p><h2 id="onbT"></h2><p id="onbP"></p>
       <div class="onbNav"><button class="alt" id="onbBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="onbNext" type="button">Next</button></div><button class="alt" id="onbRoad" type="button" hidden style="margin-top:10px">Try the LandRisk bonus first</button>
       <div class="dots" id="onbD" aria-hidden="true"></div>
-      <button class="skip" id="onbSkip" type="button">Skip intro</button><div class="sndBar"><button type="button" class="sndChip" id="onbSnd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Turn off</span></button><small id="onbSndT">This game is best with sound! But you can turn it off if you want.</small></div>
+      <button class="skip" id="onbSkip" type="button">Skip intro</button><div class="sndBar"><button type="button" class="sndChip" id="onbSnd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Turn off</span></button><small id="onbSndT">Music starts when you set sail. Best with sound, but you can turn it off.</small></div>
     </div></div>
     <div class="ov" id="ov" hidden><canvas id="ovSnow" aria-hidden="true"></canvas><div class="ovIn"><p class="greet" id="ovG"></p><h2 id="ovT">Safe Passage</h2><p id="ovP">Collect every Christmas light for the tree. Pirates, dark vessels, GPS jammers and cargo thieves are out there. Four ships. Good luck.</p><div class="share" id="share" hidden>
       <img id="shareImg" alt="Your score card">
@@ -777,7 +777,7 @@ function schedule(){if(!ac||!music||!(state==='play'||state==='ready'||state==='
   while(musT<ac.currentTime+.4){if(musI===0){let bt=musT;BASS.forEach(([n,b])=>{tone(NT[n],bt,b*BEAT*.9,'triangle',.05);bt+=b*BEAT})}
     const[n,b]=MEL[musI];tone(NT[n],musT,b*BEAT*.9,'square',.018);musT+=b*BEAT;musI=(musI+1)%MEL.length}}
 setInterval(()=>{if(!(state==='play'||state==='ready'||state==='road')&&musOn)stopMusic();schedule()},120);
-function setSound(on){music=on;const m=document.getElementById('mus');m.setAttribute('aria-pressed',on);m.setAttribute('aria-label',on?'Sound on':'Sound off');const c=document.getElementById('onbSnd');if(c){c.setAttribute('aria-pressed',on);c.querySelector('span').textContent=on?'Turn off':'Turn on';document.getElementById('onbSndT').textContent=on?'This game is best with sound! But you can turn it off if you want.':'Sound is off. You can turn it on again anytime.'}if(!on)stopMusic()}
+function setSound(on){music=on;const m=document.getElementById('mus');m.setAttribute('aria-pressed',on);m.setAttribute('aria-label',on?'Sound on':'Sound off');const c=document.getElementById('onbSnd');if(c){c.setAttribute('aria-pressed',on);c.querySelector('span').textContent=on?'Turn off':'Turn on';document.getElementById('onbSndT').textContent=on?'Music starts when you set sail. Best with sound, but you can turn it off.':'Sound is off. You can turn it on again anytime.'}if(!on)stopMusic()}
 document.getElementById('mus').addEventListener('click',()=>setSound(!music));
 document.getElementById('onbSnd').addEventListener('click',()=>setSound(!music));
 
@@ -1012,7 +1012,7 @@ function obDraw(){if(!obOpen)return;const keep=cx;cx=obC;cx.setTransform(1,0,0,1
   cx.setTransform(3.6,0,0,3.6,110,104);STEPS[ob].d();cx.setTransform(1,0,0,1,0,0);cx=keep}
 function obClose(){resetTruck();obOpen=false;onb.hidden=true;if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   if(state==='paused'){state='play';return}score=0;lives=4;level=1;newLevel();state='ready';msgT=0}
-document.getElementById('onbNext').addEventListener('click',()=>{if(ob<STEPS.length-1){ob++;obRender()}else obClose()});
+document.getElementById('onbNext').addEventListener('click',()=>{setTimeout(()=>{beep(880,.12,'sine',.05);setTimeout(()=>beep(1320,.16,'sine',.04),70)},0);if(ob<STEPS.length-1){ob++;obRender()}else obClose()});
 document.getElementById('onbBack').addEventListener('click',()=>{if(ob>0){ob--;obRender()}});
 document.getElementById('onbSkip').addEventListener('click',obClose);
 document.getElementById('onbRoad').addEventListener('click',()=>{obOpen=false;onb.hidden=true;if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}score=0;lives=4;level=1;newLevel();roadDemo=true;startRoad()});
