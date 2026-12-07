@@ -1239,12 +1239,16 @@ function bigVessel(){const b=Math.sin(time*1.6);cx.save();cx.translate(3,b*.8);c
 // intro picture for steering: arrow keys on the left, a phone with a tap on the right
 function steerPic(){const key=(x,y,r)=>{cx.fillStyle='#fcf8eb';cx.beginPath();cx.roundRect(x-3.6,y-3.6,7.2,7.2,1.6);cx.fill();cx.save();cx.translate(x,y);cx.rotate(r);cx.fillStyle='#0b1c3c';cx.beginPath();cx.moveTo(0,-1.8);cx.lineTo(1.7,1.2);cx.lineTo(-1.7,1.2);cx.closePath();cx.fill();cx.restore()};
   key(-15,-4,0);key(-23.4,4.4,-Math.PI/2);key(-15,4.4,Math.PI);key(-6.6,4.4,Math.PI/2);
-  // a pointer clicking (or a finger tapping): rings spread from where it presses
-  const t=(time*1.1)%1,px=14,py=-3;cx.strokeStyle='#b7d98b';cx.lineWidth=.9;for(let r=0;r<2;r++){const q=(t+r*.5)%1;cx.globalAlpha=1-q;cx.beginPath();cx.arc(px,py,1.5+q*8,0,7);cx.stroke()}cx.globalAlpha=1;
-  cx.fillStyle='#b7d98b';cx.beginPath();cx.arc(px,py,1.4,0,7);cx.fill();
-  const pr=t<.18?.88:1;cx.save();cx.translate(px+.3,py+.3);cx.scale(pr*.95,pr*.95);
-  cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,13);cx.lineTo(3.3,10);cx.lineTo(5.6,15.2);cx.lineTo(7.9,14.2);cx.lineTo(5.6,9.2);cx.lineTo(10,9.2);cx.closePath();
-  cx.fillStyle='#fcf8eb';cx.fill();cx.strokeStyle='#0b1c3c';cx.lineWidth=.9;cx.lineJoin='round';cx.stroke();cx.restore()}
+  // a phone with a finger swiping across it, leaving a short trail
+  const ph={x:7,y:-14,w:17,h:28};cx.strokeStyle='#fcf8eb';cx.lineWidth=1;cx.beginPath();cx.roundRect(ph.x,ph.y,ph.w,ph.h,3);cx.stroke();
+  cx.fillStyle='rgba(252,248,235,.12)';cx.beginPath();cx.roundRect(ph.x+1.6,ph.y+2.6,ph.w-3.2,ph.h-5.2,1.4);cx.fill();
+  const cyc=(time*.7)%1,mv=Math.min(1,Math.max(0,(cyc-.15)/.5)),ease=mv<.5?2*mv*mv:1-Math.pow(-2*mv+2,2)/2,vis=cyc<.8?1:1-(cyc-.8)/.2;
+  const x0=ph.x+4,x1=ph.x+ph.w-4,fy=ph.y+ph.h*.55,fx=x0+(x1-x0)*ease;
+  cx.globalAlpha=vis;cx.strokeStyle='#b7d98b';cx.lineCap='round';cx.lineWidth=2;cx.beginPath();cx.moveTo(x0,fy);cx.lineTo(fx,fy);cx.stroke();
+  cx.fillStyle='#b7d98b';cx.beginPath();cx.arc(fx,fy,1.9,0,7);cx.fill();
+  if(ease>.95){cx.lineWidth=1.1;cx.beginPath();cx.moveTo(x1+1.6,fy-2.4);cx.lineTo(x1+3.6,fy);cx.lineTo(x1+1.6,fy+2.4);cx.stroke()}
+  cx.fillStyle='rgba(252,248,235,.28)';cx.beginPath();cx.arc(fx,fy,4.2,0,7);cx.fill();cx.fillStyle='#fcf8eb';cx.beginPath();cx.arc(fx,fy,2.4,0,7);cx.fill();
+  cx.globalAlpha=1;cx.lineCap='butt'}
 const STEPS=[
  {t:'Merry Christmas',p:'You are a vessel on Christmas duty. Sail the shipping lanes and collect every Christmas light for the tree.',d:()=>{bigVessel()}},
  {t:'How to steer',p:'Computer: use the arrow keys, or click on the board where you want to go. Phone: swipe anywhere, or tap on the board where you want to go.',h:'<span class="how"><b>On a computer</b>Use the <strong>arrow keys</strong>, or <strong>click</strong> on the board where you want to go.</span><span class="how"><b>On a phone</b><strong>Swipe</strong> anywhere, on the board or the steering pad, or <strong>tap</strong> on the board where you want to go.</span>',d:steerPic},
