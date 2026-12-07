@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safe Passage: a Christmas game from Risk Intelligence</title>
+<meta name="description" content="A Christmas game from Risk Intelligence. Sail the lanes, collect the lights, dodge the risks.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ruttistudio.github.io/ri/">
+<meta property="og:title" content="Safe Passage: a Christmas game from Risk Intelligence">
+<meta property="og:description" content="Sail the lanes, collect the lights, dodge the risks. Can you beat my score?">
+<meta property="og:image" content="https://ruttistudio.github.io/ri/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://use.typekit.net/hpz4nqs.css">
+<style>
+/* VOICE arcade, fast, festive
+   IDEA Pac-Man in the shipping lanes: a tanker collects gifts, risks hunt it, Intel turns the tables
+   PICTURE the maze, centred, big
+   COLOUR deep sea navy, light blue land, cherry red tanker and gifts
+   TYPE Inter heavy for the arcade HUD */
+:root{color-scheme:light;--bg:#a8dafc;--ink:#0b1c3c;--mute:#3d4a5c;--red:#9d9d69;--sea:#a3d0ef}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.ov button{background:#59731a!important;color:#fff!important}.ov .alt,.ov .skip{background:transparent!important;color:#0b1c3c!important}.ov .alt{border:2px solid #0b1c3c!important}.hud .lives i{background:#0b1c3c!important}h1{color:#0b1c3c}.sub .sc{color:#0b1c3c!important}.pad .park{background:#f2a5a5!important;color:#0b1c3c!important}.ov .greet:empty{display:none}.onb canvas{margin-bottom:10px!important}.onbStep{margin-top:12px!important}
+
+.share{margin:0 auto 12px;max-width:400px}
+.share img{display:block;width:auto;height:min(500px,44svh);aspect-ratio:4/5;object-fit:contain;border-radius:14px;margin:0 auto 10px;box-shadow:0 6px 24px rgba(11,28,60,.18)}
+.share .nm{display:flex;flex-direction:column;gap:4px;font-size:13px;text-align:left;margin-bottom:10px;opacity:.9}
+.share input{font:16px Inter,sans-serif;min-height:42px;padding:0 12px;border-radius:10px;border:0;background:#fcf8eb;color:#0b1c3c}
+.shareBtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ov .sbtn{font:600 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:21px;display:inline-flex;align-items:center;text-decoration:none;background:transparent!important;color:#0b1c3c!important;border:1.5px solid #0b1c3c!important;cursor:pointer}
+.shareNote{font-size:13px;margin:8px 0 0!important;min-height:1em;opacity:.9}
+.chal{display:inline-block;background:#f2a5a5;color:#0b1c3c;border-radius:16px;padding:4px 12px;font-weight:700;font-size:14px;margin:4px 0 10px}
+@media(max-height:700px){.share img{height:38svh}}
+#ovSnow,#onbSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.ovIn,.onb{position:relative}
+.chal[hidden]{display:none!important}.dots i{background:rgba(22,21,20,.22)!important}.dots i.on{background:#0b1c3c!important}
+</style>
+
+</head>
+<body>
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:clamp(16px,3vw,32px) 14px 40px}
+h1{font-family:new-kansas-extra-swash,sans-serif;font-size:clamp(40px,7vw,64px);line-height:1;margin:0;font-weight:700}
+.sub .sc{color:#fff;font-weight:600}
+.sub{margin:6px 0 16px;color:var(--mute)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700;font-size:17px;margin-bottom:10px}
+.mus{color:var(--ink)!important;font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border:1.5px solid var(--ink);border-radius:20px;background:transparent;color:var(--ink);cursor:pointer}
+.mus[aria-pressed=false]{opacity:.55}
+.hud #target{background:#f2a5a5;color:#16352b;border-radius:14px;padding:2px 10px;font-size:14px}
+.hud #tree{width:38px;height:44px}
+.hud .lives{display:flex;gap:6px}
+.hud .lives i{width:26px;height:12px;background:var(--red);border-radius:2px 8px 8px 2px;display:block}
+.stage{position:relative;max-width:620px;margin:0 auto;border-radius:6px;overflow:hidden;background:#9d9d69;touch-action:none}
+canvas{display:block;width:100%;height:auto}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:16px;background:rgba(168,218,252,.97);color:#0b1c3c;overflow:auto}
+.ov[hidden]{display:none}
+.ov h2{font-family:"new-kansas",Georgia,serif;font-weight:700!important;letter-spacing:.01em;font-size:clamp(28px,6vw,40px);line-height:1.08;margin:0 0 10px;color:#0b1c3c}
+.ov .greet{font-family:new-kansas-extra-swash,sans-serif;font-size:32px;line-height:1.35;padding-top:14px;color:#a81d1d;margin:0 0 4px}
+.ov p{margin:0 0 18px;max-width:36ch}
+.onb{max-width:440px}.onb canvas{width:min(220px,26svh);height:auto;aspect-ratio:220/200;margin:0 auto 6px;display:block}
+@media(max-height:640px){.ov p{margin-bottom:12px!important;font-size:15px}.ov h2{margin-bottom:4px}}
+.onbStep{font-size:14px;opacity:.75;margin:0 0 4px!important}
+.onbNav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.onbNav .alt{margin-top:0!important}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:16px}.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.3);display:block}.dots i.on{background:#fff}
+.ov .skip{background:none;border:0;color:#cfe6fb;text-decoration:underline;font-weight:500;font-size:15px;min-height:44px;margin-top:6px}
+.ov .alt{background:transparent;border:2px solid #fff;margin-top:12px}
+.pad .park{grid-column:1/4;grid-row:3;background:var(--red);color:#fff;font-size:17px}
+.ov button,.pad button{font:700 17px Inter,sans-serif;min-height:52px;padding:0 28px;border:0;border-radius:26px;background:var(--red);color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pad{display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,56px);gap:8px;justify-content:center;margin:16px auto 0}
+.pad button{min-height:0;padding:0;border-radius:14px;background:#0b1c3c;color:#61aee1;font-size:22px}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+@media all{
+  .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,72px);gap:8px;margin:10px auto 0;width:min(100%,380px)}
+  .pad button{font-size:30px!important;border-radius:18px!important}
+  .pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+  .pad .park{display:block;grid-column:3;grid-row:1;font-size:20px!important;background:transparent!important;color:#0b1c3c!important;border:2px solid #0b1c3c!important}
+  body.alert .pad .park{background:#f2a5a5!important;border-color:#f2a5a5!important;animation:pk .5s ease-in-out infinite alternate}
+  @keyframes pk{to{transform:scale(1.07)}}
+  .wrap{padding:10px 10px 12px}h1{font-size:26px}.sub,.keys,.legend,.info{display:none!important}
+  .hud{font-size:14px;gap:6px 10px;margin-bottom:8px}.hud .lives i{width:18px;height:9px}.mus{min-height:34px;padding:0 10px;font-size:13px}
+  .stage{width:min(100%,calc((100svh - 300px)*0.94));margin:0 auto}}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0 0;padding:0;list-style:none}
+.legend li{display:flex;gap:10px;align-items:center;font-size:15px}
+.legend canvas{width:30px;height:30px;flex:none}
+.keys{color:var(--mute);font-size:14px;margin:14px 0 0;text-align:center}
+</style>
+<style>
+.wrap{max-width:640px}
+.top{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:10px;margin-bottom:12px}
+.ttl{text-align:center}.ttl h1{font-size:clamp(34px,6vw,52px)}.ttl .sub{margin:2px 0 0;font-size:14px;color:#0b1c3c}
+.ic{width:48px;height:48px;border-radius:50%;border:0;background:#fcf8eb;color:#0b1c3c;font:800 20px Inter,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 1px 0 rgba(11,28,60,.08)}
+.ic .x{display:none}.ic[aria-pressed=false] .x{display:inline}.ic[aria-pressed=false] .w{display:none}.ic[aria-pressed=false]{background:transparent;border:2px solid #0b1c3c}
+.card{background:#fcf8eb;border-radius:24px}
+.stat{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:4px 12px;padding:10px 12px 10px 20px;margin-bottom:12px}
+.num small,.treeBox small{display:block;font-size:13px;font-weight:500;color:#3d4a5c;line-height:1.2}
+.stat .num{grid-row:1;align-self:center}.stat:has(#target[hidden]) .num{grid-row:1/3}
+.num b{display:block;font-size:26px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .lives{display:flex;gap:5px;margin:0;height:30px;align-items:center}.stat .lives i{width:20px;height:10px;background:#0b1c3c;border-radius:2px 7px 7px 2px;display:block}
+.stat #target{grid-column:1/4;grid-row:2;justify-self:start;background:#f2a5a5;color:#0b1c3c;border-radius:14px;padding:2px 10px;font-size:13px;font-weight:700}
+.treeBox{grid-column:4;grid-row:1/3;display:flex;flex-direction:column;align-items:center;background:#0b1c3c;border-radius:18px;padding:8px 14px 6px}
+.treeBox canvas{width:62px;height:auto}.treeBox small{color:#fcf8eb;margin-top:2px;font-variant-numeric:tabular-nums}
+.stage{border-radius:0!important;max-width:none;background:transparent!important}
+.legend{background:#fcf8eb;border-radius:24px;padding:18px 20px}.keys{background:#fcf8eb;border-radius:18px;padding:12px 16px;color:#0b1c3c!important}
+.pad{background:#0b1c3c;border-radius:28px;padding:10px}
+.pad button{background:#61aee1!important;color:#0b1c3c!important;border-radius:20px!important}
+.pad .park{background:transparent!important;color:#fcf8eb!important;border:2px solid #fcf8eb!important;border-radius:22px!important}
+body.alert .pad .park{background:#f2a5a5!important;border-color:#f2a5a5!important;color:#0b1c3c!important}
+@media all{
+  .wrap{padding:10px 12px 10px}
+  .top{grid-template-columns:42px 1fr 42px;margin-bottom:8px}.ic{width:42px;height:42px;font-size:18px}.ttl h1{font-size:30px}.ttl .sub{display:none!important}
+  .stat{padding:8px 8px 8px 16px;margin-bottom:8px;gap:2px 8px}.num b{font-size:20px}.num small,.treeBox small{font-size:12px}
+  .stat .lives{margin:0;height:23px;gap:4px}.stat .lives i{width:15px;height:8px}
+  .treeBox{padding:6px 10px 4px;border-radius:16px}.treeBox canvas{width:44px}
+  .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr)!important;grid-template-rows:repeat(2,58px)!important;gap:8px!important;margin:8px auto 0!important;width:min(100%,400px)!important}
+  .pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+  .pad .park{grid-column:4!important;grid-row:1/3!important;font-size:20px!important}
+}
+.pad button{display:grid;place-items:center}.pad svg{pointer-events:none}
+@media all{.wrap{--gw:min(100%,calc((100svh - 338px)*0.94))}.top,.stat,.stage,.pad{width:var(--gw)!important;margin-left:auto!important;margin-right:auto!important}}
+/* two-thumb controls: big arrows across the full width, a small round Park button like a Game Boy A button */
+@media all{
+  .pad{grid-template-columns:1fr 1fr 1fr 64px!important;grid-template-rows:62px 62px!important;align-items:stretch}
+  .pad .l{grid-column:1!important;grid-row:1/3!important}.pad .u{grid-column:2!important;grid-row:1!important}.pad .d{grid-column:2!important;grid-row:2!important}.pad .r{grid-column:3!important;grid-row:1/3!important}
+  .pad svg{width:34px;height:34px}
+  .pad .park{grid-column:4!important;grid-row:1/3!important;align-self:center;justify-self:center;width:64px!important;height:64px!important;border-radius:50%!important;font-size:15px!important;padding:0!important}
+}
+.ov p{margin-left:auto!important;margin-right:auto!important}
+.ov .greet{font-size:clamp(36px,12vw,64px)!important;line-height:1.1!important;padding-top:4px!important;margin:0 auto 6px!important;max-width:none!important;white-space:nowrap}
+.pad button:not(.park){background:#b7d98b!important;color:#0b1c3c!important}
+.onb canvas{--w:min(170px,20svh);box-sizing:content-box!important;width:var(--w)!important;height:calc(var(--w)*200/220)!important;padding:calc(var(--w)*.1) calc(var(--w)*.1) calc(var(--w)*.1 + var(--w)*20/220)!important;padding-top:calc(var(--w)*.1)!important;background:#0b1c3c;border-radius:50%!important;aspect-ratio:auto!important;margin:0 auto 10px!important}
+@media (max-height:600px){.ov .greet{font-size:38px!important}.onb canvas{--w:min(130px,16svh)!important}}
+
+/* intro on a dark night sky: white text, light green accents, pink buttons */
+#onb{background:#0b1c3c!important;color:#fcf8eb!important}
+#onb h2{color:#fff!important}
+#onb p{color:#fcf8eb!important}
+#onb .greet{color:#b7d98b!important}
+#onb .onbStep{color:#b7d98b!important;opacity:1!important}
+#onb .onb canvas{background:transparent!important;padding:0!important;border-radius:0!important;width:min(320px,82vw,34svh)!important;height:auto!important;aspect-ratio:220/200!important;margin:0 auto 10px!important}
+#onb button{background:#f2a5a5!important;color:#0b1c3c!important}
+#onb .alt{background:transparent!important;color:#fff!important;border:2px solid #fff!important}
+#onb .skip{background:transparent!important;color:#fcf8eb!important}
+#onb .dots i{background:rgba(252,248,235,.3)!important}#onb .dots i.on{background:#b7d98b!important}
+#onb .chal{background:#f2a5a5;color:#0b1c3c}
+@media (max-height:600px){#onb .onb canvas{width:min(150px,22svh)!important;margin-bottom:4px!important}}
+
+/* desktop info card */
+.info{background:#fcf8eb;border-radius:24px;padding:24px 28px 26px;margin-top:16px}
+.info h3{font-family:"new-kansas",Georgia,serif;font-weight:700;font-size:22px;margin:0 0 14px}
+.info h3+ul{margin-bottom:26px}.info ul:last-child{margin-bottom:0}
+.keyrows{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.keyrows li{display:flex;flex-direction:column;gap:8px;font-size:15px}
+.caps{display:flex;gap:5px}
+.info kbd{font:600 14px Inter,sans-serif;min-width:32px;height:32px;padding:0 9px;display:inline-grid;place-items:center;border-radius:9px;background:#0b1c3c;color:#fcf8eb}
+.info .legend{background:none!important;padding:0!important;margin:0!important;display:grid;grid-template-columns:repeat(3,1fr)!important;gap:16px 16px!important}
+.info .legend li{display:flex;gap:12px;align-items:center}
+.info .legend canvas{width:44px!important;height:44px!important;flex:none}
+.info .legend b{display:block;font-size:15px;line-height:1.25}
+.info .legend small{text-wrap:balance;display:block;font-size:13px;line-height:1.3;color:#3d4a5c;margin-top:2px}
+
+/* tone-in-tone controls: big soft tiles a shade darker than the page, small navy icons */
+@media all{
+  .pad{background:transparent!important;padding:0!important;gap:6px!important}
+  .pad button:not(.park){background:rgba(11,28,60,.08)!important;color:#0b1c3c!important;border-radius:16px!important}
+  .pad button:not(.park):active{background:rgba(11,28,60,.16)!important}
+  .pad svg{width:20px!important;height:20px!important}
+  .pad .park{background:rgba(11,28,60,.08)!important;border:0!important;color:#0b1c3c!important;font-size:14px!important}
+  body.alert .pad .park{background:#f2a5a5!important;color:#0b1c3c!important}
+}
+
+/* desktop info, tone in tone: a navy tile next to a soft tile with the name */
+.info{background:none!important;padding:0!important;margin-top:22px!important}
+.info h3{font-size:24px!important;margin:0 0 12px 4px!important}
+.info .legend,.keyrows{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px 14px!important}
+.keyrows{margin-bottom:26px!important;grid-template-columns:repeat(3,1fr)!important}
+.info .legend li,.keyrows li{display:grid!important;grid-template-columns:76px 1fr;gap:6px;align-items:stretch;flex-direction:row!important}
+.info .legend canvas{width:76px!important;height:76px!important;background:#0b1c3c;border-radius:18px}
+.keyrows .caps{background:#0b1c3c;border-radius:18px;min-height:76px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;padding:6px}
+.keyrows li:first-child .caps kbd{min-width:24px;height:24px;padding:0;font-size:12px}
+.info kbd{background:#fcf8eb!important;color:#0b1c3c!important}
+.info .legend li>span,.keyrows .tt{background:rgba(11,28,60,.08);border-radius:18px;padding:12px 18px;display:flex;flex-direction:column;justify-content:center}
+.info .legend b,.keyrows .tt b{font-size:17px!important;font-weight:500!important;color:#0b1c3c;line-height:1.25}
+.info .legend small,.keyrows .tt small{font-size:15px!important;color:#3a5a7c!important;margin-top:2px;line-height:1.3;text-wrap:balance}
+.keyrows li{font-size:inherit}.keyrows .tt{padding:12px 14px!important}.keyrows .tt small{white-space:nowrap;font-size:14px!important}
+
+/* intro: the same frame on every step, so Next never moves */
+#onb .onb{height:min(calc(100svh - 32px),720px);width:min(100%,440px);display:flex;flex-direction:column;align-items:center}
+#onb .onb>canvas{margin-top:auto!important;flex:none}
+#onb #onbP{margin-bottom:auto!important}
+.ov p,.ov h2{text-wrap:balance}
+#onb .onbNav{flex:none;min-height:52px;flex-wrap:nowrap!important}#onb .onbNav button{min-width:132px}#onb #onbRoad{display:none!important}
+#onb .dots,#onb .skip{flex:none}
+
+.sbtn[hidden]{display:none!important}
+@media all{
+  #ov:has(#share:not([hidden])) h2{display:none}
+  #ov:has(#share:not([hidden])) .greet{margin-bottom:2px!important}
+  #ov:has(#share:not([hidden])) #ovP{margin-bottom:10px!important;font-size:15px}
+  .share img{height:min(46svh,440px)!important}
+  .shareBtns{flex-wrap:nowrap!important;gap:6px!important}.ov .sbtn{padding:0 12px!important;font-size:14px!important;min-height:40px!important}
+  .share .nm{margin-bottom:8px!important}.share input{min-height:40px!important}
+}
+@media (max-height:700px){.share img{height:40svh!important}}
+
+/* ---------- rounder, softer UI: pill buttons with icons, connected button groups, big radii, clear hierarchy ---------- */
+.ov button,.ov .sbtn{font-weight:600!important;letter-spacing:.005em}
+.ov #ovB,#onbNext{min-height:56px!important;border-radius:28px!important;padding:0 30px!important;font-size:17px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:10px}
+#onbNext::after{content:'';width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#onb #onbBack{min-width:0!important;width:56px;height:56px;min-height:56px!important;padding:0!important;border-radius:50%!important;border:0!important;background:rgba(252,248,235,.12)!important;display:inline-grid!important;place-items:center}
+#onb .onbNav{gap:10px!important;align-items:center}#onb .onbNav #onbNext{min-width:160px!important}
+/* intro progress: a thick done-part, a thin track, a dot at the end */
+#onb .dots{margin-top:22px!important}
+.pg{position:relative;display:block;width:180px;height:4px;border-radius:2px;background:rgba(252,248,235,.22)}
+.pg::after{content:'';position:absolute;right:-1px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:rgba(252,248,235,.55)}
+.pg i{position:absolute;left:0;top:-2px;height:8px;border-radius:4px;background:#b7d98b;transition:width .3s}
+/* share buttons as one connected group */
+.shareBtns{gap:3px!important;flex-wrap:nowrap!important}
+.ov .sbtn{border:0!important;background:rgba(11,28,60,.09)!important;border-radius:8px!important;min-height:48px!important;padding:0 16px!important;gap:7px;font-size:15px!important}
+.ov .sbtn:hover{background:rgba(11,28,60,.15)!important}
+.shareBtns>.sbtn:not([hidden]):first-child{border-radius:24px 8px 8px 24px!important}
+#shareNative:not([hidden]),#shareCopy:last-of-type,.shareBtns:has(#shareNative[hidden]) #shareCopy{border-radius:8px 24px 24px 8px!important}
+.share input{border-radius:16px!important;min-height:48px!important;border:0!important;background:rgba(252,248,235,.9)!important;padding:0 18px!important}
+.share img{border-radius:24px!important}
+/* game chrome */
+.card,.stat{border-radius:32px!important}.treeBox{border-radius:24px!important}
+.ic{width:52px!important;height:52px!important}
+.info .legend canvas,.keyrows .caps{border-radius:24px!important}.info .legend li>span,.keyrows .tt{border-radius:24px!important}
+@media all{
+  .ic{width:44px!important;height:44px!important}
+  .pad button:not(.park){border-radius:24px!important}
+  .pad .park{border-radius:20px!important;width:64px!important;height:64px!important;font-weight:600!important}
+  .shareBtns .sbtn{padding:0 12px!important;font-size:14px!important;min-height:46px!important}
+  .shareBtns .sbtn svg{width:16px;height:16px}
+}
+#onb .dots .pg i{background:#b7d98b!important}
+
+/* the game screen in the same soft look: light tonal surfaces on the blue, calmer numbers, one accent button */
+.ic{background:rgba(255,255,255,.55)!important;box-shadow:none!important}
+.stat{background:rgba(255,255,255,.55)!important}
+.num small{font-weight:500!important;color:#33506b!important}
+.num b{font-weight:700!important;letter-spacing:-.01em}
+.stat .lives i{border-radius:3px 8px 8px 3px!important}
+@media all{
+  .pad button:not(.park){background:rgba(255,255,255,.5)!important}
+  .pad button:not(.park):active{background:rgba(255,255,255,.8)!important}
+  .pad .park{background:rgba(242,165,165,.7)!important;color:#0b1c3c!important}
+  body.alert .pad button.park{background:#f2a5a5!important}
+  .kbhint svg{vertical-align:-4px;margin-right:6px}
+}
+
+/* intro typesetting: air between the parts, the picture always in the same place, Next pinned */
+#onb .onb{height:min(calc(100svh - 56px),700px)!important;justify-content:flex-start!important}
+#onb .onb>canvas{margin:0 auto 26px!important;width:min(250px,80vw,28svh)!important}
+#onb .greet{margin:0 0 16px!important}
+#onb .onbStep{margin:0 0 8px!important;font-size:14px!important;letter-spacing:.01em}
+#onb h2{margin:0 0 16px!important;line-height:1.15!important}
+#onb #onbP{line-height:1.6!important;max-width:33ch!important;margin:0 auto auto!important;padding-bottom:32px;font-size:16px!important}
+#onb .dots{margin-top:28px!important}#onb .skip{margin-top:12px!important}
+@media (max-height:720px){#onb .onb>canvas{width:min(220px,26svh)!important;margin-bottom:20px!important}#onb .greet{margin-bottom:10px!important}#onb #onbP{padding-bottom:20px;font-size:15px!important}#onb .dots{margin-top:20px!important}}
+@media (max-height:600px){#onb .onb>canvas{width:min(170px,22svh)!important;margin-bottom:12px!important}#onb h2{margin-bottom:10px!important}}
+/* message screens get the same air */
+#ov .greet{margin-bottom:12px!important}#ov h2{margin:0 0 14px!important}#ov #ovP{line-height:1.55;margin-bottom:22px!important}
+
+/* Park: a round button, its top lined up with the top of the right arrow */
+@media all{.pad .park{grid-column:4!important;grid-row:1!important;align-self:start!important;justify-self:center;width:64px!important;height:64px!important;border-radius:50%!important}}
+
+/* Next always dead centre; Back sits just to its left */
+#onb .onbNav{position:relative;display:inline-flex!important;justify-content:center}
+#onb #onbBack{position:absolute!important;right:calc(100% + 6px);top:0}
+
+/* Adobe Fonts: New Kansas for headings, New Kansas Extra Swash (italic) where the script was */
+h1,.ov .greet{font-family:new-kansas-extra-swash,sans-serif!important;font-style:italic!important;font-weight:500!important}
+.ov h2,.info h3{font-family:"new-kansas",Georgia,serif!important;font-weight:500!important}
+
+#onb #onbP .how{display:block;text-wrap:balance}#onb #onbP .how+.how{margin-top:14px}
+#onb #onbP .how b{display:block;font-weight:600;color:#b7d98b;font-size:14px;margin-bottom:2px}
+
+/* intro: content hugs the buttons; the spare room (from shorter steps) goes above the picture */
+#onb .onb{height:auto;justify-content:flex-end!important}
+#onb .onb>canvas{margin-top:auto!important}
+#onb #onbP{margin:0 auto 44px!important;padding-bottom:0!important}
+@media (max-height:600px){#onb #onbP{margin-bottom:30px!important}}
+#onb .dots{margin-top:22px!important}
+#onb #onbP strong{font-weight:700;color:#fff}
+
+/* Back + Next as one centred row of fixed width: Next is longer when it's alone, shorter when Back joins it */
+#onb .onbNav{position:static!important;display:flex!important;width:250px;gap:8px!important;justify-content:center}
+#onb #onbBack{position:static!important;flex:none}
+#onb #onbBack[hidden]{display:none!important}
+#onb .onbNav #onbNext{flex:1;min-width:0!important}
+#onb .pg{width:244px}
+
+/* Pause: a round button under Park, its bottom lined up with the bottom of the arrows */
+.pad .pz{display:none}
+@media all{.pad .pz{display:grid!important;place-items:center;grid-column:4;grid-row:2;align-self:end;justify-self:center;width:64px!important;height:64px!important;border-radius:50%!important;padding:0!important;background:rgba(255,255,255,.5)!important;color:#0b1c3c!important}
+.pad .pz svg{width:20px!important;height:20px!important}}
+
+.pad button.pz{border-radius:50%!important}
+/* Park shows a parking sign; the word stays on desktop-sized layouts */
+.pad .psign{display:none}
+@media all{.pad .psign{display:block}.pad .plabel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.pad .park{display:grid!important;place-items:center}}
+
+/* intro: pictures closer to the text; a smaller greeting on phones */
+#onb .onb>canvas{margin-bottom:4px!important}
+@media all{#onb .greet{font-size:clamp(34px,11.5vw,54px)!important}}
+
+/* Risk Intelligence logo */
+.rilogo{display:block;width:100%;height:auto}
+.sub .rilogo{display:inline-block;width:auto;height:.82em;vertical-align:-.04em;margin-left:.2em;color:#0b1c3c}
+#onb .onbLogo{width:130px;color:#fcf8eb;flex:none;margin:0 auto 14px;opacity:.95}
+@media (max-height:640px){#onb .onbLogo{width:104px;margin-bottom:6px}}
+
+
+/* one decorative line per screen: every title is set in the swash italic; no extra greeting line above it */
+.ov .greet{display:none!important}
+.ov h2,.info h3{font-family:new-kansas-extra-swash,sans-serif!important;font-style:italic!important;font-weight:500!important;font-variation-settings:normal!important;letter-spacing:0!important}
+.ov h2{font-size:clamp(40px,10.5vw,60px)!important;line-height:.98!important}
+#onb h2{margin-bottom:14px!important}
+.info h3{font-size:34px!important}
+#ov:has(#share:not([hidden])) h2{display:block!important;font-size:40px!important;margin-bottom:6px!important}
+
+/* titles in Differently (Adobe Fonts) */
+h1,.ov h2{font-family:new-kansas,Georgia,serif!important;font-weight:500!important;font-style:normal!important}
+
+/* desktop: clickable Park and Pause under the board */
+.dbar{display:flex;justify-content:center;gap:10px;margin:14px auto 0}
+.dbar button{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 18px 0 12px;border:0;border-radius:26px;background:rgba(255,255,255,.55);color:#0b1c3c;font:600 16px Inter,sans-serif;cursor:pointer}
+.dbar button:hover{background:rgba(255,255,255,.8)}
+.dbar .dpark{background:rgba(242,165,165,.7)}.dbar .dpark:hover{background:#f2a5a5}
+body.alert .dbar .dpark{background:#f2a5a5;animation:pk .5s ease-in-out infinite alternate}
+.dbar kbd{font:600 12px Inter,sans-serif;padding:3px 7px;border-radius:7px;background:rgba(11,28,60,.1);color:#33506b}
+.dbar .dpause svg{margin-left:4px}
+@media all{.dbar{display:none!important}}
+@keyframes pk{to{transform:scale(1.05)}}
+
+/* the four risks on one intro step: a neat 2 x 2 list */
+#onb #onbP .risks{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;text-align:left;max-width:320px;margin:0 auto}
+#onb #onbP .risks>span{display:block;font-size:14px;line-height:1.35;color:rgba(252,248,235,.85)}
+#onb #onbP .risks b{display:block;font-weight:600;color:#b7d98b;font-size:15px}
+
+/* desktop info: each section is one soft surface; the items inside are plain, not button-like */
+.info .keyrows,.info .legend{background:rgba(255,255,255,.4)!important;border-radius:28px!important;padding:22px 24px!important;gap:18px 24px!important}
+.info .legend li>span,.keyrows .tt{background:none!important;padding:0 0 0 4px!important;border-radius:0!important}
+.info .legend li,.keyrows li{grid-template-columns:60px 1fr!important;gap:12px!important;align-items:center!important}
+.info .legend canvas{width:60px!important;height:60px!important;border-radius:18px!important}
+.keyrows .caps{min-height:60px!important;border-radius:18px!important}
+
+.keyrows li:first-child .caps{display:grid!important;grid-template-columns:repeat(3,16px);grid-template-rows:16px 16px;gap:2px!important;place-content:center;padding:0!important;width:60px}
+.keyrows li:first-child .caps kbd{min-width:0!important;width:16px!important;height:16px!important;padding:0!important;font-size:10px!important;border-radius:4px!important}
+.keyrows li:first-child .caps kbd:nth-child(1){grid-column:1;grid-row:2}.keyrows li:first-child .caps kbd:nth-child(2){grid-column:2;grid-row:1}
+.keyrows li:first-child .caps kbd:nth-child(3){grid-column:2;grid-row:2}.keyrows li:first-child .caps kbd:nth-child(4){grid-column:3;grid-row:2}
+
+/* Park and Pause in "How to play" can also be clicked */
+.keyrows [data-act]{cursor:pointer;border-radius:22px;margin:-6px;padding:6px;transition:background .15s}
+.keyrows [data-act]:hover,.keyrows [data-act]:focus-visible{background:rgba(255,255,255,.55);outline:none}
+.keyrows [data-act]:active{transform:scale(.98)}
+body.alert .keyrows [data-act=park] .caps{background:#f2a5a5!important;animation:pk .5s ease-in-out infinite alternate}
+body.alert .keyrows [data-act=park] .caps kbd{background:#0b1c3c!important;color:#fff!important}
+
+/* desktop: one vertical column that fits the window height: title, score, board, then a compact key and legend strip */
+@media (min-width:99999px){
+  html,body{height:100%;overflow:hidden}
+  .wrap{--bw:min(calc((100svh - 356px)*.94),640px);--cw:max(var(--bw),500px);max-width:none!important;width:var(--cw);height:100svh;margin:0 auto;padding:14px 0!important;display:flex!important;flex-direction:column;justify-content:center;gap:10px}
+  .top,.stat,.info{width:var(--cw)!important;margin:0!important}
+  .stage{width:var(--bw)!important;margin:0 auto!important}
+  .ttl h1{font-size:clamp(32px,5svh,46px)!important}
+  .ic{width:44px!important;height:44px!important}
+  .stat{padding:6px 8px 6px 20px!important}.num b{font-size:22px!important}.treeBox{padding:4px 10px 3px!important}.treeBox canvas{width:38px!important}
+  .info{background:rgba(255,255,255,.4)!important;border-radius:24px!important;padding:12px 16px!important}
+  .info h3{display:none!important}
+  .info .keyrows,.info .legend{background:none!important;padding:0!important;border-radius:0!important}
+  .info .keyrows{display:flex!important;justify-content:space-between;gap:8px!important;margin:0 0 10px!important;padding-bottom:10px!important;border-bottom:1px solid rgba(11,28,60,.1)!important}
+  .info .legend{grid-template-columns:repeat(3,1fr)!important;gap:8px 10px!important}
+  .info .legend li,.keyrows li{grid-template-columns:auto 1fr!important;gap:8px!important;align-items:center!important}
+  .info .legend canvas{width:30px!important;height:30px!important;border-radius:9px!important}
+  .keyrows .caps{min-height:30px!important;border-radius:9px!important;padding:3px!important}
+  .keyrows li:first-child .caps{width:auto!important;padding:3px 5px!important}
+  .info kbd{min-width:22px!important;height:22px!important;font-size:11px!important;border-radius:6px!important;padding:0 5px!important}
+  .keyrows li:first-child .caps{display:flex!important;gap:2px!important}.keyrows li:first-child .caps kbd{width:auto!important;height:22px!important;min-width:22px!important;font-size:11px!important;padding:0!important}
+  .info .legend b,.keyrows .tt b{font-size:13px!important;font-weight:600!important}
+  .info .legend small,.keyrows .tt small{display:none!important}
+  .keyrows .tt b::after{content:''}
+}
+/* section labels on desktop: small and quiet, in sans */
+.info h3{font-family:Inter,sans-serif!important;font-style:normal!important;font-weight:600!important;font-size:13px!important;letter-spacing:.02em!important;color:#33506b!important;margin:0 0 8px 6px!important}
+/* the logo sits in the header, under the title, on every screen size */
+@media all{
+  .ttl .sub{display:block!important;margin:2px 0 0!important;font-size:0!important;line-height:0}
+  .ttl .sub .sc{display:none}
+  .ttl .sub .rilogo{height:11px!important;margin:0 auto!important;display:block}
+  .wrap{--gw:min(100%,calc((100svh - 352px)*0.94))!important}
+}
+
+/* header: a bigger title, air between title and subtitle, and more space before the score card */
+@media (min-width:99999px){
+  .wrap{--bw:min(calc((100svh - 396px)*.94),640px)!important}
+  .ttl h1{font-size:clamp(44px,7.4svh,68px)!important;line-height:1!important}
+  .ttl .sub{margin-top:10px!important;font-size:14px!important}
+  .top{margin-bottom:14px!important}
+}
+@media all{
+  .ttl h1{font-size:34px!important;line-height:1!important}
+  .ttl .sub{margin-top:7px!important}
+  .top{margin-bottom:12px!important}
+  .wrap{--gw:min(100%,calc((100svh - 370px)*0.94))!important}
+}
+
+/* title on one line; roomier tree; the strip a little larger, with the short descriptions back */
+.ttl h1{white-space:nowrap}
+.treeBox{padding:10px 16px 8px!important;gap:6px}.treeBox small{font-size:12px!important;margin-top:4px!important}
+@media (min-width:99999px){
+  .wrap{--bw:min(calc((100svh - 452px)*.94),640px)!important;--cw:max(var(--bw),560px)!important}
+  .ttl h1{font-size:clamp(40px,6.2svh,60px)!important}
+  .treeBox canvas{width:44px!important}
+  .info{padding:16px 20px!important}
+  .info .keyrows{margin-bottom:12px!important;padding-bottom:12px!important}
+  .info .legend{gap:12px 14px!important}
+  .info .legend canvas{width:38px!important;height:38px!important;border-radius:11px!important}
+  .keyrows .caps{min-height:36px!important}
+  .info .legend b,.keyrows .tt b{font-size:14px!important}
+  .info .legend small{display:block!important;font-size:12px!important;line-height:1.3!important;margin-top:1px!important;color:#33506b!important}
+  .keyrows .tt small{display:none!important}
+}
+@media all{.ttl h1{font-size:28px!important}.treeBox{padding:8px 12px 6px!important}}
+
+/* desktop = the phone interface, centred and sized to the window; the extras sit underneath in one box */
+.wrap{max-width:none!important}
+@media (min-width:701px){
+  .wrap{width:calc(var(--gw) + 24px)!important;margin:0 auto!important;padding:14px 12px 40px!important}
+  .wrap{--gw:min(520px,calc((100svh - 370px)*0.94))!important}
+  .ttl h1{font-size:40px!important}.wrap{--gw:min(520px,calc((100svh - 384px)*0.94))!important}
+  .ttl .sub .sc{display:inline!important}.ttl .sub{font-size:13px!important;line-height:1.4!important}
+  .ttl .sub .rilogo{display:inline-block!important;height:.82em!important;margin:0 0 0 .25em!important}
+  .info{display:block!important;width:var(--gw)!important;margin:28px auto 0!important;background:rgba(255,255,255,.4)!important;border-radius:24px!important;padding:18px 20px!important}
+  .info h3{display:block!important;font:600 12px Inter,sans-serif!important;color:#33506b!important;margin:0 0 10px 2px!important}
+  .info .keyrows,.info .legend{background:none!important;padding:0!important;border-radius:0!important}
+  .info .keyrows{display:flex!important;flex-wrap:wrap;justify-content:space-between;gap:10px!important;margin:0 0 18px!important}
+  .info .legend{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px 14px!important}
+  .info .legend li,.keyrows li{display:grid!important;grid-template-columns:auto 1fr!important;gap:10px!important;align-items:center!important}
+  .info .legend canvas{width:40px!important;height:40px!important;border-radius:12px!important}
+  .keyrows .caps{min-height:34px!important;border-radius:10px!important;padding:3px 5px!important;display:flex!important;gap:2px!important;width:auto!important}
+  .info kbd{min-width:24px!important;height:24px!important;font-size:11px!important;border-radius:6px!important;padding:0 5px!important;width:auto!important}
+  .info .legend b,.keyrows .tt b{font-size:14px!important;font-weight:600!important}
+  .info .legend small{display:block!important;font-size:12px!important;line-height:1.3!important;color:#33506b!important}
+  .keyrows .tt small{display:none!important}
+}
+
+.kbhint,.pad .dk{display:none}
+/* desktop with a mouse: the controls become a keyboard, so people know to use theirs */
+@media (min-width:701px) and (hover:hover) and (pointer:fine){
+  .kbhint{display:block;max-width:var(--gw);margin:14px auto 10px;line-height:1.5;font-size:14px;color:#33506b;text-wrap:balance;text-align:center}
+  .kbhint b{color:#0b1c3c;font-weight:600}
+  .pad{grid-template-columns:repeat(3,58px) 24px 120px 72px!important;grid-template-rows:50px 50px!important;gap:6px!important;width:auto!important;justify-content:center;margin:0 auto!important}
+  .pad .u{grid-column:2!important;grid-row:1!important}.pad .l{grid-column:1!important;grid-row:2!important}.pad .d{grid-column:2!important;grid-row:2!important}.pad .r{grid-column:3!important;grid-row:2!important}
+  .pad button:not(.park):not(.pz),.pad button.park,.pad button.pz{background:#fff!important;border-radius:12px!important;box-shadow:0 3px 0 rgba(11,28,60,.18),0 1px 2px rgba(11,28,60,.08)!important;width:auto!important;height:auto!important;align-self:stretch!important;justify-self:stretch!important}
+  .pad button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(11,28,60,.18)!important}
+  .pad svg{width:16px!important;height:16px!important}
+  .pad .park{grid-column:5!important;grid-row:2!important}.pad .pz{grid-column:6!important;grid-row:2!important}
+  .pad .park .psign,.pad .pz svg{display:none!important}
+  .pad .dk{display:block;font:600 16px Inter,sans-serif;color:#0b1c3c}
+  body.alert .pad button.park{background:#f2a5a5!important}
+  .kbhint svg{vertical-align:-4px;margin-right:6px}
+}
+
+@media (min-width:701px){.keyrows li:first-child .caps{display:grid!important;grid-template-columns:repeat(3,20px)!important;grid-template-rows:20px 20px!important;gap:2px!important;padding:4px 6px!important}
+.keyrows li:first-child .caps kbd{width:20px!important;height:20px!important;min-width:0!important;padding:0!important;font-size:10px!important}}
+
+/* the keyboard is explained once, above the keys; the box underneath only shows who's who */
+@media (min-width:701px){.info>h3:first-of-type,.info .keyrows{display:none!important}}
+
+/* score panel, tidy and technical: one big light number, a small pill, three quiet stats below divided by hairlines */
+.stat.sv2{display:block!important;padding:16px 20px 14px!important}
+.sv2 small{display:block;font:500 12px/1.2 Inter,sans-serif;color:#4a6380;letter-spacing:.01em}
+.sv2 .sTop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.sv2 .sBig{display:flex;align-items:center;gap:10px;margin-top:4px}
+.sv2 .sBig b{font:500 44px/1 Inter,sans-serif;letter-spacing:-.035em;color:#0b1c3c;font-variant-numeric:tabular-nums}
+.sv2 .pill{font:600 11px/1 Inter,sans-serif;background:#fff200;color:#0b1c3c;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.sv2 #target{display:inline-block;margin-top:6px;font:600 11px/1 Inter,sans-serif;background:#f2a5a5;color:#0b1c3c;border-radius:999px;padding:5px 9px}
+.sv2 #target[hidden]{display:none}
+.sv2 #tree{width:44px!important;height:auto;flex:none;margin-bottom:2px}
+.sv2 .sRow{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;padding-top:12px;border-top:1px solid rgba(11,28,60,.1)}
+.sv2 .sRow>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-height:38px}
+.sv2 .sRow>div+div{border-left:1px solid rgba(11,28,60,.1)}
+.sv2 .sRow b{font:500 18px/1 Inter,sans-serif;letter-spacing:-.02em;color:#0b1c3c;font-variant-numeric:tabular-nums}
+.sv2 .lives{display:flex!important;gap:4px!important;height:18px;align-items:center;margin:0!important}
+.sv2 .lives i{width:15px!important;height:8px!important;border-radius:2px 6px 6px 2px!important;background:#0b1c3c!important}
+@media all{.wrap{--gw:min(100%,calc((100svh - 400px)*0.94))!important}}
+@media (min-width:701px){.wrap{--gw:min(520px,calc((100svh - 500px)*0.94))!important}.sv2 .sBig b{font-size:48px}}
+
+/* dark surfaces: the UI sits on navy so light text and the tree pop */
+.stat.sv2{background:#0b1c3c!important;padding:12px 18px 10px!important}
+.sv2 small{color:#9fc3e6!important}
+.sv2 .sBig b{color:#fcf8eb!important;font-size:36px!important}
+.sv2 .sRow{margin-top:10px!important;padding-top:9px!important;border-top-color:rgba(252,248,235,.14)!important}
+.sv2 .sRow>div{min-height:32px!important;gap:3px!important}
+.sv2 .sRow>div+div{border-left-color:rgba(252,248,235,.14)!important}
+.sv2 .sRow b{color:#fcf8eb!important;font-size:16px!important}
+.sv2 .lives i{background:#f2a5a5!important}
+.sv2 #tree{width:52px!important}
+@media all{.wrap{--gw:min(100%,calc((100svh - 380px)*0.94))!important}}
+@media (min-width:701px){.wrap{--gw:min(520px,calc((100svh - 480px)*0.94))!important}.sv2 .sBig b{font-size:40px!important}}
+
+@media (max-width:700px){.stat.sv2{padding:10px 16px 8px!important}.sv2 .sBig b{font-size:32px!important}.sv2 #tree{width:42px!important}.sv2 .sRow{margin-top:8px!important;padding-top:7px!important}.sv2 .sRow b{font-size:15px!important}.sv2 small{font-size:11px!important}}
+
+/* slim score bar: one row, four quiet columns with hairline dividers, so the board gets the focus */
+.stat.sv3{display:grid!important;grid-template-columns:1fr 1fr 1fr 1.15fr;align-items:center;padding:9px 6px!important;background:#0b1c3c!important;border-radius:22px!important;position:relative}
+.sv3 .c{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.sv3 .c+.c{border-left:1px solid rgba(252,248,235,.14)}
+.sv3 small{display:block;font:500 11px/1.1 Inter,sans-serif;color:#9fc3e6;white-space:nowrap}
+.sv3 b{font:500 19px/1 Inter,sans-serif;letter-spacing:-.02em;color:#fcf8eb;font-variant-numeric:tabular-nums}
+.sv3 .lives{display:flex!important;gap:3px!important;height:19px;align-items:center;margin:0!important}
+.sv3 .lives i{width:12px!important;height:7px!important;border-radius:2px 5px 5px 2px!important;background:#f2a5a5!important}
+.sv3 .ct{flex-direction:row;justify-content:center;gap:8px}
+.sv3 .ct span{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.sv3 #tree{width:28px!important;height:auto}
+.sv3 #target:not([hidden]){position:absolute;left:50%;top:-10px;transform:translateX(-50%);font:600 11px/1 Inter,sans-serif;background:#f2a5a5;color:#0b1c3c;border-radius:999px;padding:4px 9px;white-space:nowrap}
+@media all{.wrap{--gw:min(100%,calc((100svh - 330px)*0.94))!important}}
+@media (min-width:701px){.wrap{--gw:min(560px,calc((100svh - 410px)*0.94))!important}.sv3 b{font-size:21px}}
+
+
+/* intro titles in light green */
+#onb h2{color:#b7d98b!important}
+/* bento: score bar, board and boxes share one corner radius (the board's own) and one gap */
+:root{--br:36px;--gap:8px}
+.stat.sv3{border-radius:var(--br)!important;padding:10px 8px!important}
+.stage{margin-top:0!important}
+.top{margin-bottom:10px!important}
+@media all{.stat{margin-bottom:var(--gap)!important}.pad{margin-top:var(--gap)!important}}
+.info{border-radius:var(--br)!important}
+
+/* all UI tone in tone: light translucent surfaces, navy text that pops, small icons; every block uses the board's radius */
+.stat.sv3{background:rgba(255,255,255,.55)!important;padding:12px 8px!important;min-height:calc(var(--br)*2)}
+.sv3 small{color:#33506b!important}
+.sv3 b{color:#0b1c3c!important;font-weight:600!important}
+.sv3 .c+.c{border-left-color:rgba(11,28,60,.12)!important}
+.sv3 .lives i{background:#0b1c3c!important}
+.sv3 #tree{width:24px!important}
+.pad button:not(.park):not(.pz),.pad button.pz,.pad button.park{border-radius:var(--br)!important}
+@media all{.pad svg{width:18px!important;height:18px!important}.pad .psign{width:24px!important;height:24px!important}}
+.pad button.park{border-radius:50%!important}.pad button.pz{border-radius:50%!important}
+@media (min-width:701px) and (hover:hover) and (pointer:fine){.pad button:not(.park):not(.pz),.pad button.pz,.pad button.park{border-radius:12px!important}}
+
+/* header: "Merry Christmas from Risk Intelligence" leads; "Safe Passage!" sits as a small note at the very bottom */
+.ttl .sub{display:flex!important;align-items:center;justify-content:center;gap:6px;font:500 13px/1 Inter,sans-serif!important;color:#33506b!important;margin:8px 0 0!important}
+.ttl .sub .fr{display:inline!important}
+.ttl .sub .rilogo{display:inline-block!important;height:13px!important;width:auto!important;margin:0!important;color:#0b1c3c}
+@media (max-width:700px){.ttl .sub{font-size:12px!important}.ttl .sub .rilogo{height:12px!important}}
+.gameNote{text-align:center;font:600 13px/1.2 Inter,sans-serif;color:#33506b;margin:12px 0 0}
+
+/* bento rhythm: one radius (26px) and one gap (12px) for every block */
+:root{--br:26px!important;--gap:12px}
+.stat.sv3{min-height:0!important;padding:11px 8px!important}
+@media all{.top{margin-bottom:var(--gap)!important}.stat{margin-bottom:var(--gap)!important}.pad{margin-top:var(--gap)!important;gap:8px!important}.gameNote{margin-top:var(--gap)!important}}
+.pad button:not(.park):not(.pz){border-radius:20px!important}
+.info{margin-top:var(--gap)!important;border-radius:var(--br)!important}
+@media (min-width:701px) and (hover:hover) and (pointer:fine){.kbhint{margin:var(--gap) auto 10px!important}}
+
+/* Material 3 corner radius scale: extra-large 28 for containers, large 16 for control tiles,
+   medium 12 for small tiles and keycaps, small 8 for tiny keys and joined buttons, full for round and pill shapes */
+:root{--r-xl:28px;--r-l:16px;--r-m:12px;--r-s:8px;--br:var(--r-xl)!important}
+.stat.sv3,.info,.share img{border-radius:var(--r-xl)!important}
+.pad button:not(.park):not(.pz){border-radius:var(--r-l)!important}
+.pad button.park,.pad button.pz,.ic{border-radius:999px!important}
+@media (min-width:701px) and (hover:hover) and (pointer:fine){.pad button:not(.park):not(.pz),.pad button.pz,.pad button.park{border-radius:var(--r-m)!important}}
+.info .legend canvas{border-radius:var(--r-m)!important}
+.info kbd{border-radius:var(--r-s)!important}
+.share input{border-radius:var(--r-l)!important}
+#onb #onbBack{border-radius:999px!important}
+.gameNote{font-size:17px!important;font-weight:600!important;color:#0b1c3c!important}
+
+/* desktop: keys in one row (← ↑ ↓ → Space Esc), and the space saved goes to air at the top */
+@media (min-width:701px) and (hover:hover) and (pointer:fine){
+  .pad{grid-template-columns:repeat(4,52px) 18px 110px 66px!important;grid-template-rows:48px!important}
+  .pad .l{grid-column:1!important;grid-row:1!important}.pad .u{grid-column:2!important;grid-row:1!important}
+  .pad .d{grid-column:3!important;grid-row:1!important}.pad .r{grid-column:4!important;grid-row:1!important}
+  .pad .park{grid-column:6!important;grid-row:1!important}.pad .pz{grid-column:7!important;grid-row:1!important}
+  .wrap{padding-top:30px!important}
+  .top{margin-bottom:20px!important}
+  .ttl .sub{margin-top:10px!important}
+  .wrap{--gw:min(560px,calc((100svh - 400px)*0.94))!important}
+}
+
+/* more air at the top */
+@media all{.top{margin-bottom:18px!important}.wrap{padding-top:18px!important;--gw:min(100%,calc((100svh - 350px)*0.94))!important}}
+@media (min-width:701px){.wrap{padding-top:44px!important;--gw:min(560px,calc((100svh - 446px)*0.94))!important}.top{margin-bottom:30px!important}.ttl .sub{margin-top:12px!important}.stat{margin-bottom:16px!important}}
+
+/* an early sound note on the intro, with a switch */
+#onb .sndBar{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 0;flex:none;max-width:340px}
+#onb .sndBar small{font:500 12px/1.35 Inter,sans-serif;color:rgba(252,248,235,.75);text-align:left;text-wrap:balance;max-width:190px}
+#onb .sndChip{white-space:nowrap;flex:none;display:inline-flex!important;align-items:center;gap:7px;min-height:36px!important;padding:0 14px!important;border-radius:999px!important;border:0!important;background:rgba(252,248,235,.14)!important;color:#fcf8eb!important;font:600 13px Inter,sans-serif!important;cursor:pointer;min-width:0!important}
+#onb .sndChip .x{display:none}#onb .sndChip[aria-pressed=false] .x{display:inline}#onb .sndChip[aria-pressed=false] .w{display:none}
+#onb .sndChip[aria-pressed=false]{background:transparent!important;box-shadow:inset 0 0 0 1.5px rgba(252,248,235,.6)}
+@media (max-height:600px){#onb .sndBar{margin-top:6px}}
+
+/* the logo stays put at the top on every intro step */
+#onb .onbLogo{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 22px)!important;left:50%!important;transform:translateX(-50%);margin:0!important;z-index:2}
+#onb .onb{padding-top:calc(env(safe-area-inset-top,0px) + 56px)!important;box-sizing:border-box}
+@media (min-width:701px){#onb .onbLogo{top:40px!important}#onb .onb{padding-top:80px!important}}
+#onb{padding-top:0!important;padding-bottom:0!important;align-items:stretch!important}
+#onb .onb{height:100svh!important;max-height:none!important;margin:0 auto!important;justify-content:flex-end!important;padding-bottom:max(calc(env(safe-area-inset-bottom,0px) + 16px),calc((100svh - 780px)/2))!important;overflow:hidden}
+@media (max-height:600px){#onb .onb>p:not(.onbStep){font-size:13px!important;line-height:1.4!important}#onb .onb h2{margin-bottom:6px!important}}
+#onb .onb>canvas{flex:0 1 auto!important;min-height:56px;object-fit:contain}
+#onb .sndBar{margin-top:8px!important}
+</style>
+<label id="hapL" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"><input type="checkbox" switch id="hapI" tabindex="-1"></label>
+<div class="wrap">
+  <header class="top"><button class="ic" id="howB" type="button" aria-label="How to play">?</button><div class="ttl"><h1>Merry Christmas</h1><p class="sub"><span class="fr">from</span> <svg class="rilogo" viewBox="0 0 570 56" fill="currentColor" role="img" aria-label="Risk Intelligence"><path d="M11.8078 40.2669C11.8078 40.7806 11.9681 41.3734 12.8495 41.571L16.6156 42.2824V47.2224H-0.732422V42.2824L3.11379 41.571C3.99521 41.3339 4.15547 40.7806 4.15547 40.2669V5.76581C4.15547 5.25205 3.99521 4.69877 3.11379 4.46165L-0.732422 3.75029V-1.22925H29.0757C40.4541 -1.22925 44.2602 2.36708 44.2602 12.4052C44.2602 16.5548 43.2185 19.6769 41.1752 21.9295C39.2521 24.0636 36.3675 25.0121 33.5629 25.2887C32.5213 25.4468 31.6398 25.6049 31.6398 26.751C31.6398 27.3438 31.9203 27.6995 32.2809 28.2132L40.2537 39.7926C41.1352 41.0968 42.0166 41.2944 43.6592 41.6896L46.5439 42.3614V47.3014H35.6864L26.4715 33.6275V26.1187H11.8078V40.3064V40.2669ZM34.9251 6.95142C33.7633 5.84485 31.4796 5.21253 26.5116 5.21253H11.8479V19.7559H26.5116C31.4796 19.7559 33.7633 19.0446 34.9251 18.017C36.2473 16.7129 36.3274 14.8159 36.3274 12.4842C36.3274 10.1525 36.2473 8.25558 34.9251 6.95142Z" /><path d="M53.875 47.2619V42.7566L57.1202 42.0848C57.9215 41.9267 58.1619 41.7291 58.1619 40.7806V19.8745C58.1619 18.926 57.9215 18.7284 57.1202 18.5703L53.875 17.938V13.4327H65.4537V40.8202C65.4537 41.7686 65.5739 42.0058 66.4954 42.1243L69.6605 42.7962V47.3014H53.875V47.2619ZM56.5593 -1.22925H65.4938V7.22806H56.5593V-1.22925Z" /><path d="M93.6189 47.7755C84.2438 47.7755 77.3126 46.3133 77.3126 46.3133L78.1941 40.4248C78.1941 40.4248 86.0067 41.9661 92.8177 41.9661C99.6286 41.9661 101.992 40.6619 101.992 37.4608C101.992 33.1136 99.0277 33.904 92.1766 33.4693C84.0435 33.0345 77.1123 33.4693 77.1123 23.4311C77.1123 14.9343 82.2806 13.0374 92.9779 13.0374C100.43 13.0374 107.161 14.5786 107.161 14.5786L106.36 20.1115C106.36 20.1115 99.6286 18.8863 93.1382 18.8863C86.2871 18.8863 84.2038 19.4791 84.2038 23.2731C84.2038 27.5017 88.4105 26.7508 94.7007 27.067C103.715 27.3436 109.244 27.7784 109.244 37.1051C109.244 45.6414 103.114 47.8941 93.659 47.8941" /><path d="M153.481 47.2619H144.106L132.006 32.5605C131.365 31.691 130.684 31.1772 129.522 31.1772C128.12 31.1772 127.679 31.8491 127.679 33.1533V40.7806C127.679 41.7291 127.84 41.9662 128.721 42.0848L131.926 42.7566V47.2619H116.141V42.7566L119.386 42.0848C120.227 41.9267 120.428 41.7291 120.428 40.7806V5.25205C120.428 4.30357 120.187 4.06645 119.386 3.94789L116.141 3.27604V-1.22925H127.719V25.9211C127.719 27.2252 128.16 27.8971 129.562 27.8971C130.604 27.8971 131.405 27.2648 132.046 26.5929L145.027 13.3932H152.72V17.8985L149.234 18.5308C148.553 18.6889 148.192 18.6889 147.672 19.2027L137.655 29.2408L148.353 40.9782C148.954 41.6106 149.234 41.7686 149.995 41.9267L153.521 42.7171V47.2224L153.481 47.2619Z" /><path d="M159.687 47.2619V42.3219L163.533 41.6106C164.414 41.3734 164.574 40.8202 164.574 40.3064V5.76581C164.574 5.25205 164.454 4.69877 163.533 4.46165L159.687 3.75029V-1.22925H177.035V3.71077L173.268 4.42213C172.387 4.65925 172.227 5.21253 172.227 5.72629V40.2273C172.227 40.7411 172.387 41.3339 173.268 41.5315L177.035 42.2429V47.1829H159.687V47.2619Z" /><path d="M210.008 47.264V42.7587L213.253 42.0869C214.054 41.9288 214.295 41.7312 214.295 40.7827V26.5159C214.295 19.7185 212.893 18.7305 206.042 18.7305C202.436 18.7305 198.63 19.3233 196.947 19.5999V40.7827C196.947 41.7312 197.107 41.9683 197.989 42.0869L201.154 42.7587V47.264H185.368V42.7587L188.613 42.0869C189.415 41.9288 189.655 41.7312 189.655 40.7827V19.8766C189.655 18.9281 189.415 18.7305 188.613 18.5724L185.368 17.9401V13.4348H195.264L195.585 15.8455C195.665 16.3593 195.865 17.2287 197.067 17.2287C197.788 17.2287 198.389 16.873 198.99 16.4778L203.638 13.2767C203.638 13.2767 206.642 13.0001 208.005 13.0001C218.702 13.0001 221.667 15.6874 221.667 25.9627V40.8222C221.667 41.7707 221.827 42.0078 222.708 42.1264L225.874 42.7982V47.3035H210.088L210.008 47.264Z" /><path d="M246.107 47.5808C237.092 47.5808 236.01 44.1821 236.01 36.3571V18.8892H229.119V13.4354H236.01V4.38531H243.302V13.3959H253.478V18.8497H243.302V37.4241C243.302 41.2181 243.743 42.2456 247.95 42.2456C249.592 42.2456 252.837 41.6528 252.837 41.6528L253.519 46.5533C253.519 46.5533 250.033 47.5808 246.147 47.5808" /><path d="M294.307 32.6416C291.863 32.7206 287.135 33.2344 281.606 33.2344C276.358 33.2344 273.874 32.7996 273.874 32.7996L270.669 30.626C270.148 30.2704 269.867 30.0332 269.186 30.0332C268.225 30.0332 267.784 30.7051 267.784 31.614V33.1553C267.784 35.408 268.305 37.9373 269.787 39.6366C272.071 42.0473 276.358 42.0473 279.403 42.0473C283.93 42.0473 287.456 41.3755 291.582 40.6641L292.544 45.8808C292.544 45.8808 286.574 47.7778 278.682 47.7778C267.023 47.7778 260.372 45.3275 260.372 30.3889C260.372 26.0812 261.053 21.8921 262.215 19.2442C264.579 14.2252 269.827 13.0001 277.8 13.0001C290.701 13.0001 294.547 16.0431 294.547 27.8596C294.547 29.0847 294.467 30.2703 294.307 32.6811M278.161 18.4934C268.585 18.4934 268.345 20.0346 267.904 27.3063C272.432 27.9782 277.72 27.7411 277.72 27.7411C277.72 27.7411 283.129 27.8991 287.015 27.5039C287.015 19.3628 285.172 18.4934 278.161 18.4934Z" /><path d="M301.111 47.2619V42.7566L304.357 42.0848C305.158 41.9267 305.398 41.7291 305.398 40.7806V5.25205C305.398 4.30357 305.158 4.06645 304.357 3.94789L301.111 3.27604V-1.22925H312.69V40.7806C312.69 41.7291 312.85 41.9662 313.732 42.0848L316.937 42.7566V47.2619H301.111Z" /><path d="M323.028 47.2619V42.7566L326.274 42.0848C327.075 41.9267 327.315 41.7291 327.315 40.7806V5.25205C327.315 4.30357 327.075 4.06645 326.274 3.94789L323.028 3.27604V-1.22925H334.607V40.7806C334.607 41.7291 334.767 41.9662 335.649 42.0848L338.814 42.7566V47.2619H323.028Z" /><path d="M345.712 47.2619V42.7566L348.957 42.0848C349.758 41.9267 349.999 41.7291 349.999 40.7806V19.8745C349.999 18.926 349.758 18.7284 348.957 18.5703L345.712 17.938V13.4327H357.291V40.8202C357.291 41.7686 357.451 42.0058 358.332 42.1243L361.497 42.7962V47.3014H345.712V47.2619ZM348.356 -1.22925H357.291V7.22806H348.356V-1.22925Z" /><path d="M444.548 32.6416C442.104 32.7206 437.376 33.2344 431.848 33.2344C426.599 33.2344 424.115 32.7996 424.115 32.7996L420.95 30.626C420.429 30.2704 420.149 30.0332 419.468 30.0332C418.506 30.0332 418.065 30.7051 418.065 31.614V33.1553C418.065 35.408 418.586 37.9373 420.069 39.6366C422.352 42.0473 426.639 42.0473 429.644 42.0473C434.171 42.0473 437.697 41.3755 441.824 40.6641L442.785 45.8808C442.785 45.8808 436.816 47.7778 428.923 47.7778C417.264 47.7778 410.613 45.3275 410.613 30.3889C410.613 26.0812 411.294 21.8921 412.456 19.2442C414.82 14.2252 420.069 13.0001 428.041 13.0001C440.942 13.0001 444.788 16.0431 444.788 27.8596C444.788 29.0847 444.708 30.2703 444.588 32.6811M428.362 18.4934C418.746 18.4934 418.546 20.0346 418.105 27.3063C422.593 27.9782 427.921 27.7411 427.921 27.7411C427.921 27.7411 433.29 27.8991 437.216 27.5039C437.216 19.3628 435.373 18.4934 428.362 18.4934Z" /><path d="M476.717 47.264V42.7587L479.962 42.0869C480.763 41.9288 481.004 41.7312 481.004 40.7827V26.5159C481.004 19.7185 479.602 18.7305 472.71 18.7305C469.105 18.7305 465.339 19.3233 463.616 19.5999V40.7827C463.616 41.7312 463.776 41.9683 464.657 42.0869L467.823 42.7587V47.264H452.037V42.7587L455.282 42.0869C456.084 41.9288 456.324 41.7312 456.324 40.7827V19.8766C456.324 18.9281 456.084 18.7305 455.282 18.5724L452.037 17.9401V13.4348H461.933L462.214 15.8455C462.294 16.3593 462.534 17.2287 463.696 17.2287C464.417 17.2287 465.018 16.873 465.619 16.4778L470.267 13.2767C470.267 13.2767 473.271 13.0001 474.594 13.0001C485.291 13.0001 488.256 15.6874 488.256 25.9627V40.8222C488.256 41.7707 488.416 42.0078 489.297 42.1264L492.462 42.7982V47.3035H476.677L476.717 47.264Z" /><path d="M515.982 47.7778C503.642 47.7778 499.074 44.379 499.074 30.3889C499.074 16.3988 503.642 13.0001 515.982 13.0001C522.632 13.0001 529.123 14.3833 529.123 14.3833L528.241 19.837C528.241 19.837 523.233 18.8886 517.824 18.8886C508.009 18.8886 506.526 20.6274 506.526 30.3889C506.526 40.1504 508.009 42.0473 517.824 42.0473C523.193 42.0473 528.241 41.0198 528.241 41.0198L529.123 46.3155C529.123 46.3155 524.155 47.7778 515.982 47.7778Z" /><path d="M569.026 32.6416C566.582 32.7206 561.854 33.2344 556.325 33.2344C551.077 33.2344 548.593 32.7996 548.593 32.7996L545.428 30.626C544.907 30.2704 544.626 30.0332 543.945 30.0332C542.984 30.0332 542.543 30.7051 542.543 31.614V33.1553C542.543 35.408 543.064 37.9373 544.546 39.6366C546.83 42.0473 551.117 42.0473 554.122 42.0473C558.649 42.0473 562.175 41.3755 566.301 40.6641L567.263 45.8808C567.263 45.8808 561.253 47.7778 553.4 47.7778C541.742 47.7778 535.091 45.3275 535.091 30.3889C535.091 26.0812 535.732 21.8921 536.934 19.2442C539.298 14.2252 544.546 13.0001 552.519 13.0001C565.46 13.0001 569.266 16.0431 569.266 27.8596C569.266 29.0847 569.186 30.2703 569.026 32.6811M552.839 18.4934C543.264 18.4934 543.024 20.0346 542.583 27.3063C547.07 27.9782 552.399 27.7411 552.399 27.7411C552.399 27.7411 557.807 27.8991 561.694 27.5039C561.694 19.3628 559.851 18.4934 552.839 18.4934Z" /><path d="M372.949 34.8924C373.229 35.09 373.67 35.3271 373.67 35.9989C373.67 36.4337 373.47 36.7103 373.149 37.0265L369.303 40.939C369.303 41.2946 369.223 41.8084 369.223 42.2431C369.223 48.4873 375.273 48.2107 379.72 48.2107H390.417C391.539 48.2107 392.701 48.2107 393.742 48.2897C396.266 48.5663 397.068 49.1591 397.068 51.9256C397.068 53.4668 396.587 54.2572 395.625 54.771H403.999C404.159 53.9016 404.239 52.9136 404.239 51.8465C404.239 43.7449 401.275 42.1641 391.739 42.1641H382.084C376.555 42.1641 376.194 41.6503 376.194 39.2791C376.194 37.8959 376.555 36.4337 376.555 36.4337C376.555 36.4337 379.119 37.3822 384.688 37.3822C397.148 37.3822 401.235 35.3271 401.235 26.0794C401.235 25.5656 401.074 24.3405 401.074 24.3405L396.948 20.1909C396.667 19.9143 396.266 19.5981 396.266 19.0843C396.266 18.373 396.707 17.9778 397.509 17.9778L405.842 17.6221V13.1168L385.048 12.9587C371.627 12.8006 368.942 15.7251 368.942 25.21C368.942 31.5332 370.064 33.1535 372.949 34.8924ZM385.048 18.0568C388.294 18.0568 393.101 18.2149 393.101 18.2149C393.542 20.2304 393.782 23.0364 393.782 25.1309C393.782 31.9679 391.579 32.3236 385.088 32.3236C378.598 32.3236 376.515 32.0865 376.515 25.2495C376.515 18.4125 378.358 18.0568 385.088 18.0568" /></svg></p></div><button class="ic" id="mus" type="button" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
+  <section class="card stat sv3" aria-label="Your game">
+    <div class="c"><small>Score</small><b id="score">0</b></div>
+    <div class="c"><small>Your best</small><b id="lvl">0</b></div>
+    <div class="c"><small>Ships</small><span class="lives" id="lives" aria-label="Ships left"></span></div>
+    <div class="c ct"><canvas id="tree" width="168" height="208" aria-label="Your Christmas tree"></canvas><span><small>Tree lit</small><b id="treeL">0%</b></span></div>
+    <span id="lvlN" hidden></span><span id="target" hidden></span>
+  </section>
+  <div class="stage" id="stage">
+    <canvas id="c" width="700" height="740" aria-label="Game board"></canvas>
+    
+  </div>
+  <p class="kbhint"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h1M10 10h1M14 10h1M18 10h0M7 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Play with your keyboard: <b>arrow keys</b> to steer, <b>Space</b> to park, <b>Esc</b> to pause</p>
+  <div class="pad" aria-label="Controls"><button class="u" data-d="up" aria-label="Up"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" style="transform:rotate(0deg)"><path d="M12 5 21 19H3z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="l" data-d="left" aria-label="Left"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" style="transform:rotate(270deg)"><path d="M12 5 21 19H3z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="d" data-d="down" aria-label="Down"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" style="transform:rotate(180deg)"><path d="M12 5 21 19H3z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="r" data-d="right" aria-label="Right"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" style="transform:rotate(90deg)"><path d="M12 5 21 19H3z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="park" id="parkB" type="button" aria-label="Park"><svg class="psign" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#0b1c3c"/><path d="M12 24V8h5.6a4.9 4.9 0 0 1 0 9.8H12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="plabel">Park</span><span class="dk">Space</span></button><button class="pz" id="pauseB" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg><span class="dk">Esc</span></button></div>
+  <div class="ov" id="onb"><canvas id="onbSnow" aria-hidden="true"></canvas><div class="onb"><div class="onbLogo"><svg class="rilogo" viewBox="0 0 570 56" fill="currentColor" role="img" aria-label="Risk Intelligence"><path d="M11.8078 40.2669C11.8078 40.7806 11.9681 41.3734 12.8495 41.571L16.6156 42.2824V47.2224H-0.732422V42.2824L3.11379 41.571C3.99521 41.3339 4.15547 40.7806 4.15547 40.2669V5.76581C4.15547 5.25205 3.99521 4.69877 3.11379 4.46165L-0.732422 3.75029V-1.22925H29.0757C40.4541 -1.22925 44.2602 2.36708 44.2602 12.4052C44.2602 16.5548 43.2185 19.6769 41.1752 21.9295C39.2521 24.0636 36.3675 25.0121 33.5629 25.2887C32.5213 25.4468 31.6398 25.6049 31.6398 26.751C31.6398 27.3438 31.9203 27.6995 32.2809 28.2132L40.2537 39.7926C41.1352 41.0968 42.0166 41.2944 43.6592 41.6896L46.5439 42.3614V47.3014H35.6864L26.4715 33.6275V26.1187H11.8078V40.3064V40.2669ZM34.9251 6.95142C33.7633 5.84485 31.4796 5.21253 26.5116 5.21253H11.8479V19.7559H26.5116C31.4796 19.7559 33.7633 19.0446 34.9251 18.017C36.2473 16.7129 36.3274 14.8159 36.3274 12.4842C36.3274 10.1525 36.2473 8.25558 34.9251 6.95142Z" /><path d="M53.875 47.2619V42.7566L57.1202 42.0848C57.9215 41.9267 58.1619 41.7291 58.1619 40.7806V19.8745C58.1619 18.926 57.9215 18.7284 57.1202 18.5703L53.875 17.938V13.4327H65.4537V40.8202C65.4537 41.7686 65.5739 42.0058 66.4954 42.1243L69.6605 42.7962V47.3014H53.875V47.2619ZM56.5593 -1.22925H65.4938V7.22806H56.5593V-1.22925Z" /><path d="M93.6189 47.7755C84.2438 47.7755 77.3126 46.3133 77.3126 46.3133L78.1941 40.4248C78.1941 40.4248 86.0067 41.9661 92.8177 41.9661C99.6286 41.9661 101.992 40.6619 101.992 37.4608C101.992 33.1136 99.0277 33.904 92.1766 33.4693C84.0435 33.0345 77.1123 33.4693 77.1123 23.4311C77.1123 14.9343 82.2806 13.0374 92.9779 13.0374C100.43 13.0374 107.161 14.5786 107.161 14.5786L106.36 20.1115C106.36 20.1115 99.6286 18.8863 93.1382 18.8863C86.2871 18.8863 84.2038 19.4791 84.2038 23.2731C84.2038 27.5017 88.4105 26.7508 94.7007 27.067C103.715 27.3436 109.244 27.7784 109.244 37.1051C109.244 45.6414 103.114 47.8941 93.659 47.8941" /><path d="M153.481 47.2619H144.106L132.006 32.5605C131.365 31.691 130.684 31.1772 129.522 31.1772C128.12 31.1772 127.679 31.8491 127.679 33.1533V40.7806C127.679 41.7291 127.84 41.9662 128.721 42.0848L131.926 42.7566V47.2619H116.141V42.7566L119.386 42.0848C120.227 41.9267 120.428 41.7291 120.428 40.7806V5.25205C120.428 4.30357 120.187 4.06645 119.386 3.94789L116.141 3.27604V-1.22925H127.719V25.9211C127.719 27.2252 128.16 27.8971 129.562 27.8971C130.604 27.8971 131.405 27.2648 132.046 26.5929L145.027 13.3932H152.72V17.8985L149.234 18.5308C148.553 18.6889 148.192 18.6889 147.672 19.2027L137.655 29.2408L148.353 40.9782C148.954 41.6106 149.234 41.7686 149.995 41.9267L153.521 42.7171V47.2224L153.481 47.2619Z" /><path d="M159.687 47.2619V42.3219L163.533 41.6106C164.414 41.3734 164.574 40.8202 164.574 40.3064V5.76581C164.574 5.25205 164.454 4.69877 163.533 4.46165L159.687 3.75029V-1.22925H177.035V3.71077L173.268 4.42213C172.387 4.65925 172.227 5.21253 172.227 5.72629V40.2273C172.227 40.7411 172.387 41.3339 173.268 41.5315L177.035 42.2429V47.1829H159.687V47.2619Z" /><path d="M210.008 47.264V42.7587L213.253 42.0869C214.054 41.9288 214.295 41.7312 214.295 40.7827V26.5159C214.295 19.7185 212.893 18.7305 206.042 18.7305C202.436 18.7305 198.63 19.3233 196.947 19.5999V40.7827C196.947 41.7312 197.107 41.9683 197.989 42.0869L201.154 42.7587V47.264H185.368V42.7587L188.613 42.0869C189.415 41.9288 189.655 41.7312 189.655 40.7827V19.8766C189.655 18.9281 189.415 18.7305 188.613 18.5724L185.368 17.9401V13.4348H195.264L195.585 15.8455C195.665 16.3593 195.865 17.2287 197.067 17.2287C197.788 17.2287 198.389 16.873 198.99 16.4778L203.638 13.2767C203.638 13.2767 206.642 13.0001 208.005 13.0001C218.702 13.0001 221.667 15.6874 221.667 25.9627V40.8222C221.667 41.7707 221.827 42.0078 222.708 42.1264L225.874 42.7982V47.3035H210.088L210.008 47.264Z" /><path d="M246.107 47.5808C237.092 47.5808 236.01 44.1821 236.01 36.3571V18.8892H229.119V13.4354H236.01V4.38531H243.302V13.3959H253.478V18.8497H243.302V37.4241C243.302 41.2181 243.743 42.2456 247.95 42.2456C249.592 42.2456 252.837 41.6528 252.837 41.6528L253.519 46.5533C253.519 46.5533 250.033 47.5808 246.147 47.5808" /><path d="M294.307 32.6416C291.863 32.7206 287.135 33.2344 281.606 33.2344C276.358 33.2344 273.874 32.7996 273.874 32.7996L270.669 30.626C270.148 30.2704 269.867 30.0332 269.186 30.0332C268.225 30.0332 267.784 30.7051 267.784 31.614V33.1553C267.784 35.408 268.305 37.9373 269.787 39.6366C272.071 42.0473 276.358 42.0473 279.403 42.0473C283.93 42.0473 287.456 41.3755 291.582 40.6641L292.544 45.8808C292.544 45.8808 286.574 47.7778 278.682 47.7778C267.023 47.7778 260.372 45.3275 260.372 30.3889C260.372 26.0812 261.053 21.8921 262.215 19.2442C264.579 14.2252 269.827 13.0001 277.8 13.0001C290.701 13.0001 294.547 16.0431 294.547 27.8596C294.547 29.0847 294.467 30.2703 294.307 32.6811M278.161 18.4934C268.585 18.4934 268.345 20.0346 267.904 27.3063C272.432 27.9782 277.72 27.7411 277.72 27.7411C277.72 27.7411 283.129 27.8991 287.015 27.5039C287.015 19.3628 285.172 18.4934 278.161 18.4934Z" /><path d="M301.111 47.2619V42.7566L304.357 42.0848C305.158 41.9267 305.398 41.7291 305.398 40.7806V5.25205C305.398 4.30357 305.158 4.06645 304.357 3.94789L301.111 3.27604V-1.22925H312.69V40.7806C312.69 41.7291 312.85 41.9662 313.732 42.0848L316.937 42.7566V47.2619H301.111Z" /><path d="M323.028 47.2619V42.7566L326.274 42.0848C327.075 41.9267 327.315 41.7291 327.315 40.7806V5.25205C327.315 4.30357 327.075 4.06645 326.274 3.94789L323.028 3.27604V-1.22925H334.607V40.7806C334.607 41.7291 334.767 41.9662 335.649 42.0848L338.814 42.7566V47.2619H323.028Z" /><path d="M345.712 47.2619V42.7566L348.957 42.0848C349.758 41.9267 349.999 41.7291 349.999 40.7806V19.8745C349.999 18.926 349.758 18.7284 348.957 18.5703L345.712 17.938V13.4327H357.291V40.8202C357.291 41.7686 357.451 42.0058 358.332 42.1243L361.497 42.7962V47.3014H345.712V47.2619ZM348.356 -1.22925H357.291V7.22806H348.356V-1.22925Z" /><path d="M444.548 32.6416C442.104 32.7206 437.376 33.2344 431.848 33.2344C426.599 33.2344 424.115 32.7996 424.115 32.7996L420.95 30.626C420.429 30.2704 420.149 30.0332 419.468 30.0332C418.506 30.0332 418.065 30.7051 418.065 31.614V33.1553C418.065 35.408 418.586 37.9373 420.069 39.6366C422.352 42.0473 426.639 42.0473 429.644 42.0473C434.171 42.0473 437.697 41.3755 441.824 40.6641L442.785 45.8808C442.785 45.8808 436.816 47.7778 428.923 47.7778C417.264 47.7778 410.613 45.3275 410.613 30.3889C410.613 26.0812 411.294 21.8921 412.456 19.2442C414.82 14.2252 420.069 13.0001 428.041 13.0001C440.942 13.0001 444.788 16.0431 444.788 27.8596C444.788 29.0847 444.708 30.2703 444.588 32.6811M428.362 18.4934C418.746 18.4934 418.546 20.0346 418.105 27.3063C422.593 27.9782 427.921 27.7411 427.921 27.7411C427.921 27.7411 433.29 27.8991 437.216 27.5039C437.216 19.3628 435.373 18.4934 428.362 18.4934Z" /><path d="M476.717 47.264V42.7587L479.962 42.0869C480.763 41.9288 481.004 41.7312 481.004 40.7827V26.5159C481.004 19.7185 479.602 18.7305 472.71 18.7305C469.105 18.7305 465.339 19.3233 463.616 19.5999V40.7827C463.616 41.7312 463.776 41.9683 464.657 42.0869L467.823 42.7587V47.264H452.037V42.7587L455.282 42.0869C456.084 41.9288 456.324 41.7312 456.324 40.7827V19.8766C456.324 18.9281 456.084 18.7305 455.282 18.5724L452.037 17.9401V13.4348H461.933L462.214 15.8455C462.294 16.3593 462.534 17.2287 463.696 17.2287C464.417 17.2287 465.018 16.873 465.619 16.4778L470.267 13.2767C470.267 13.2767 473.271 13.0001 474.594 13.0001C485.291 13.0001 488.256 15.6874 488.256 25.9627V40.8222C488.256 41.7707 488.416 42.0078 489.297 42.1264L492.462 42.7982V47.3035H476.677L476.717 47.264Z" /><path d="M515.982 47.7778C503.642 47.7778 499.074 44.379 499.074 30.3889C499.074 16.3988 503.642 13.0001 515.982 13.0001C522.632 13.0001 529.123 14.3833 529.123 14.3833L528.241 19.837C528.241 19.837 523.233 18.8886 517.824 18.8886C508.009 18.8886 506.526 20.6274 506.526 30.3889C506.526 40.1504 508.009 42.0473 517.824 42.0473C523.193 42.0473 528.241 41.0198 528.241 41.0198L529.123 46.3155C529.123 46.3155 524.155 47.7778 515.982 47.7778Z" /><path d="M569.026 32.6416C566.582 32.7206 561.854 33.2344 556.325 33.2344C551.077 33.2344 548.593 32.7996 548.593 32.7996L545.428 30.626C544.907 30.2704 544.626 30.0332 543.945 30.0332C542.984 30.0332 542.543 30.7051 542.543 31.614V33.1553C542.543 35.408 543.064 37.9373 544.546 39.6366C546.83 42.0473 551.117 42.0473 554.122 42.0473C558.649 42.0473 562.175 41.3755 566.301 40.6641L567.263 45.8808C567.263 45.8808 561.253 47.7778 553.4 47.7778C541.742 47.7778 535.091 45.3275 535.091 30.3889C535.091 26.0812 535.732 21.8921 536.934 19.2442C539.298 14.2252 544.546 13.0001 552.519 13.0001C565.46 13.0001 569.266 16.0431 569.266 27.8596C569.266 29.0847 569.186 30.2703 569.026 32.6811M552.839 18.4934C543.264 18.4934 543.024 20.0346 542.583 27.3063C547.07 27.9782 552.399 27.7411 552.399 27.7411C552.399 27.7411 557.807 27.8991 561.694 27.5039C561.694 19.3628 559.851 18.4934 552.839 18.4934Z" /><path d="M372.949 34.8924C373.229 35.09 373.67 35.3271 373.67 35.9989C373.67 36.4337 373.47 36.7103 373.149 37.0265L369.303 40.939C369.303 41.2946 369.223 41.8084 369.223 42.2431C369.223 48.4873 375.273 48.2107 379.72 48.2107H390.417C391.539 48.2107 392.701 48.2107 393.742 48.2897C396.266 48.5663 397.068 49.1591 397.068 51.9256C397.068 53.4668 396.587 54.2572 395.625 54.771H403.999C404.159 53.9016 404.239 52.9136 404.239 51.8465C404.239 43.7449 401.275 42.1641 391.739 42.1641H382.084C376.555 42.1641 376.194 41.6503 376.194 39.2791C376.194 37.8959 376.555 36.4337 376.555 36.4337C376.555 36.4337 379.119 37.3822 384.688 37.3822C397.148 37.3822 401.235 35.3271 401.235 26.0794C401.235 25.5656 401.074 24.3405 401.074 24.3405L396.948 20.1909C396.667 19.9143 396.266 19.5981 396.266 19.0843C396.266 18.373 396.707 17.9778 397.509 17.9778L405.842 17.6221V13.1168L385.048 12.9587C371.627 12.8006 368.942 15.7251 368.942 25.21C368.942 31.5332 370.064 33.1535 372.949 34.8924ZM385.048 18.0568C388.294 18.0568 393.101 18.2149 393.101 18.2149C393.542 20.2304 393.782 23.0364 393.782 25.1309C393.782 31.9679 391.579 32.3236 385.088 32.3236C378.598 32.3236 376.515 32.0865 376.515 25.2495C376.515 18.4125 378.358 18.0568 385.088 18.0568" /></svg></div>
+      <canvas id="onbC" width="220" height="200" aria-hidden="true"></canvas>
+      <p class="greet" id="onbG"></p><p class="chal" id="onbC2" hidden></p><p class="onbStep" id="onbS"></p><h2 id="onbT"></h2><p id="onbP"></p>
+      <div class="onbNav"><button class="alt" id="onbBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="onbNext" type="button">Next</button></div><button class="alt" id="onbRoad" type="button" hidden style="margin-top:10px">Try the LandRisk bonus first</button>
+      <div class="dots" id="onbD" aria-hidden="true"></div>
+      <button class="skip" id="onbSkip" type="button">Skip intro</button><div class="sndBar"><button type="button" class="sndChip" id="onbSnd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Turn off</span></button><small id="onbSndT">This game is best with sound! But you can turn it off if you want.</small></div>
+    </div></div>
+    <div class="ov" id="ov" hidden><canvas id="ovSnow" aria-hidden="true"></canvas><div class="ovIn"><p class="greet" id="ovG"></p><h2 id="ovT">Safe Passage</h2><p id="ovP">Collect every Christmas light for the tree. Pirates, dark vessels, GPS jammers and cargo thieves are out there. Four ships. Good luck.</p><div class="share" id="share" hidden>
+      <img id="shareImg" alt="Your score card">
+      <label class="nm"><span>Your first name, for the challenge</span><input id="shareName" type="text" maxlength="20" autocomplete="given-name" placeholder="Optional"></label>
+      <div class="shareBtns"><a class="sbtn" id="shareLi" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M18 8a3 3 0 1 0-2.8-4M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>LinkedIn</span></a><button class="sbtn" id="shareCopy" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Copy link</span></button><button class="sbtn" id="shareNative" type="button" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M18 8a3 3 0 1 0-2.8-4M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share image</span></button></div>
+      <p class="shareNote" id="shareNote" aria-live="polite"></p>
+    </div>
+    <button id="ovB" type="button">Set sail</button><br><button id="ovB2" class="alt" type="button">Try the LandRisk bonus</button></div></div>
+  <section class="info" aria-label="How to play">
+    <h3>How to play</h3>
+    <ul class="keyrows">
+      <li><span class="caps"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="tt"><b>Steer</b><small>Arrow keys</small></span></li>
+      <li data-act="park" role="button" tabindex="0" aria-label="Park the truck (Space)"><span class="caps"><kbd>Space</kbd></span><span class="tt"><b>Park</b><small>Space</small></span></li>
+      <li data-act="pause" role="button" tabindex="0" aria-label="Pause the game (Esc)"><span class="caps"><kbd>Esc</kbd></span><span class="tt"><b>Pause</b><small>Any time</small></span></li>
+    </ul>
+    <h3>Who’s who</h3>
+    <ul class="legend" id="legend"></ul>
+  </section>
+  <p class="gameNote">Safe Passage!</p>
+</div>
+<script>
+{
+const T=28,ZM=1.4,ROADW=40,GAP=0,MARG=0,OFF=MARG+ROADW+GAP,L=[
+"########","#o.....#","#.##.#..","#.......","#.##.##.","#..#.##-",".....#GG","#..#.###","#.......","#.##.#.#","#o.#....","##.#.###","#.......","#.###.#.","#.......","########"];
+const MAP=L.map(r=>r+r.slice(0,7).split('').reverse().join(''));
+const R=MAP.length,C=MAP[0].length,BW=Math.round(C*T*ZM),BH=Math.round(R*T*ZM),CW=BW+2*OFF,CH=BH+2*OFF;
+const cv=document.getElementById('c');cv.width=CW;cv.height=CH;let cx=cv.getContext('2d');
+const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const cell=(x,y)=>{if(y<0||y>=R)return'#';x=(x+C)%C;return MAP[y][x]};
+const wall=(x,y)=>cell(x,y)==='#';
+let pel,score=0,best=0,lives=4,level=1,state='menu',fright=0,chain=0,msgT=0,dead=null,time=0;
+try{best=+localStorage.getItem('safe-passage-best')||0}catch(e){}
+// sound
+let ac=null;function beep(f,d,type='square',v=.05,slide=0){if(!ac||!music)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+let chomp=0;
+// entities
+const P={x:7,y:12,d:[0,0],want:[-1,0],p:0};
+const GH=[
+ {name:'Pirates',col:'#a81d1d',eye:'#111111',hx:7,hy:6,rel:1,kind:'pirate'},
+ {name:'Dark fleet: switches off its AIS',col:'#2c4a66',eye:'#111111',hx:6,hy:6,rel:7,kind:'dark'},
+ {name:'Jammer: scrambles your GPS',col:'#fff200',eye:'#111111',hx:8,hy:6,rel:14,kind:'jam'},
+ {name:'Cargo thieves',col:'#fcf8eb',eye:'#111111',hx:7,hy:6,rel:21,kind:'thief'}];
+function resetPos(){dest=null;Object.assign(P,{x:7,y:12,d:[0,0],want:[-1,0],p:0});
+  GH.forEach(g=>Object.assign(g,{x:g.hx,y:g.hy,d:[0,-1],p:0,st:'house',t:g.rel/(1+.15*(level-1)),fr:false}));fright=0}
+let pelTotal=1;
+function newLevel(){pel=new Set();MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='.'||c==='o')pel.add(x+','+y)}));pel.delete('7,12');pelTotal=pel.size;resetPos()}
+const pos=e=>[e.x+e.d[0]*e.p,e.y+e.d[1]*e.p];
+function canGo(e,x,y,isG){const c=cell(x,y);if(c==='#')return false;if(!isG)return c!=='G'&&c!=='-';if(c==='-'||c==='G')return e.st==='leave';return true}
+function assist(){const w=P.want,d=P.d;if(!(w[0]||w[1])||!(d[0]||d[1])||(w[0]===d[0]&&w[1]===d[1])||(w[0]===-d[0]&&w[1]===-d[1]))return;
+  if(P.p<.5&&canGo(P,P.x+w[0],P.y+w[1])){P.d=w.slice();P.p=0;return}
+  const nx=(P.x+d[0]+C)%C,ny=P.y+d[1];if(P.p>=.5&&canGo(P,nx,ny)&&canGo(P,nx+w[0],ny+w[1])){P.x=nx;P.y=ny;P.p=0;eat();P.d=w.slice()}}
+let route=[],dest=null;
+function findRoute(tx,ty){const key=(x,y)=>x+','+y,prev=new Map([[key(P.x,P.y),null]]),q=[[P.x,P.y]];
+  while(q.length){const[x,y]=q.shift();if(x===tx&&y===ty)break;for(const d of Object.values(DIRS)){const nx=(x+d[0]+C)%C,ny=y+d[1],k=key(nx,ny);if(!prev.has(k)&&canGo(P,nx,ny)){prev.set(k,[x,y]);q.push([nx,ny])}}}
+  if(!prev.has(key(tx,ty)))return[];const out=[];let c=[tx,ty];while(c&&!(c[0]===P.x&&c[1]===P.y)){out.unshift(c);c=prev.get(key(c[0],c[1]))}return out}
+const stepDir=(f,t)=>{let dx=t[0]-f[0];if(dx>1)dx=-1;if(dx<-1)dx=1;return[dx,t[1]-f[1]]};
+// a tap aims at a spot; the tanker takes the next turn that leads there, then sails on by itself
+function followRoute(){if(!dest)return;const rt=findRoute(dest[0],dest[1]);if(!rt.length){dest=null;return}
+  const d=stepDir([P.x,P.y],rt[0]);if(d[0]===P.d[0]&&d[1]===P.d[1])return;P.want=d;dest=null}
+function choosePlayer(){followRoute();
+  if((P.want[0]||P.want[1])&&canGo(P,P.x+P.want[0],P.y+P.want[1]))P.d=P.want.slice();
+  else if(!canGo(P,P.x+P.d[0],P.y+P.d[1])){
+    // auto-corner: if only one way on (besides turning back), take it
+    const open=Object.values(DIRS).filter(d=>!(d[0]===-P.d[0]&&d[1]===-P.d[1])&&canGo(P,P.x+d[0],P.y+d[1]));
+    P.d=(P.d[0]||P.d[1])&&open.length===1?open[0].slice():[0,0];if(P.d[0]||P.d[1])P.want=P.d.slice()}}
+function target(g){const pp=[P.x,P.y];
+  if(g.st==='leave')return[7,4];
+  if(g.kind==='pirate')return pp;
+  if(g.kind==='dark')return[P.x+P.d[0]*4,P.y+P.d[1]*4];
+  if(g.kind==='jam')return Math.hypot(g.x-P.x,g.y-P.y)>6?pp:[1,14];
+  return Math.hypot(g.x-P.x,g.y-P.y)<6?pp:[[13,1],[1,1],[13,14]][Math.floor(time/6)%3]}
+function chooseGhost(g){if(g.st==='leave'&&g.x===7&&g.y===4)g.st='chase';
+  const opts=Object.values(DIRS).filter(d=>!(d[0]===-g.d[0]&&d[1]===-g.d[1])&&canGo(g,g.x+d[0],g.y+d[1],true));
+  if(!opts.length){g.d=[-g.d[0],-g.d[1]];return}
+  if(g.fr){g.d=opts[Math.floor(Math.random()*opts.length)];return}
+  const [tx,ty]=target(g);if(Math.random()<(g.kind==='pirate'?.25:.4)){g.d=opts[Math.floor(Math.random()*opts.length)];return}
+  opts.sort((a,b)=>Math.hypot(g.x+a[0]-tx,g.y+a[1]-ty)-Math.hypot(g.x+b[0]-tx,g.y+b[1]-ty));g.d=opts[0]}
+function move(e,sp,dt,choose){let r=sp*dt;let guard=0;
+  while(r>0&&guard++<8){if(!e.d[0]&&!e.d[1]){choose(e);if(!e.d[0]&&!e.d[1])return}
+    const need=1-e.p;if(r<need){e.p+=r;return}
+    r-=need;e.x=(e.x+e.d[0]+C)%C;e.y+=e.d[1];e.p=0;if(e===P)eat();choose(e)}}
+function eat(){const k=P.x+','+P.y;if(!pel.has(k))return;const big=MAP[P.y][P.x]==='o';pel.delete(k);
+  if(big){score+=50;fright=Math.max(6,10-level*.7);chain=0;GH.forEach(g=>{if(g.st==='chase'){g.fr=true;if(g.p>0){g.x+=g.d[0];g.y+=g.d[1];g.p=1-g.p}g.d=[-g.d[0],-g.d[1]]}});beep(220,.35,'sawtooth',.05,880)}
+  else{score+=10;beep(chomp++%2?520:660,.05,'square',.025)}
+  if(!pel.size){state='won';msgT=0;beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300);show('The tree is lit!',`Level ${level} cleared with ${score} points. The next harbour is a little busier.`,'Next level','',true)}}
+function die(g){state='dying';dead=g;lives--;msgT=0;beep(400,.9,'sawtooth',.06,60);
+  setTimeout(()=>{if(lives<=0){state='over';saveBest();show('Game over',`${caught(g)} Final score: ${score}.${chal?(score>chal.score?` You beat ${chal.name||'the challenge'}!`:` ${chal.name||'The challenge'} is still ahead.`):''}`,'Try again','',true)}else{resetPos();state='ready';msgT=0}},1400)}
+const caught=g=>({road:'Your truck missed the stop and hit the barrier.',pirate:'You were boarded by pirates.',dark:'A dark vessel came out of nowhere.',jam:'Your GPS was jammed and you lost your way.',thief:'Cargo thieves emptied your hold.'})[g.kind];
+function saveBest(){if(score>best){best=score;try{localStorage.setItem('safe-passage-best',best)}catch(e){}}}
+const ov=document.getElementById('ov');
+const ovB2=document.getElementById('ovB2');
+function show(t,p,b,g='',sh=false){document.getElementById('share').hidden=true;if(sh)setTimeout(openShare,0);document.getElementById('ovG').textContent=g;ovB2.hidden=true;document.getElementById('ovT').textContent=t;document.getElementById('ovP').textContent=p;document.getElementById('ovB').textContent=b;ov.hidden=false;document.getElementById('ovB').focus()}
+document.getElementById('ovB').addEventListener('click',()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(state==='won'){level++;newLevel();ov.hidden=true;state='ready';msgT=0;return}
+  if(state==='roadEnd'){if(!roadDemo)level++;newLevel();ov.hidden=true;state='ready';msgT=0;roadDemo=false;return}
+  if(state==='menu'||state==='over'){score=0;lives=4;level=1;newLevel();resetTruck()}else if(state==='paused'){ov.hidden=true;state='play';return}
+  ov.hidden=true;state='ready';msgT=0});
+function update(dt){time+=dt;msgT+=dt;
+  if(state==='ready'&&msgT>1.3){state='play';safe=1.5}
+  if(state!=='play')return;
+  const sp=4.7*(1+.05*(level-1));assist();if(safe>0)safe-=dt;updateTruck(dt);if(state!=='play')return;
+  move(P,sp,dt,choosePlayer);
+  if(fright>0){fright-=dt;if(fright<=0)GH.forEach(g=>g.fr=false)}
+  for(const g of GH){
+    if(g.st==='house'){g.t-=dt;if(g.t<=0){g.st='leave';g.x=7;g.y=5;g.p=0;g.d=[0,-1]}continue}
+    move(g,g.fr?2.3:sp*Math.min(.85,.62+.05*(level-1)),dt,chooseGhost);
+    const [ax,ay]=pos(P),[bx,by]=pos(g);let dx=Math.abs(ax-bx);dx=Math.min(dx,C-dx);
+    if(dx<.5&&Math.abs(ay-by)<.5&&(g.fr||safe<=0)){
+      if(g.fr){chain++;const pts=200*2**(chain-1);score+=pts;pop={x:bx,y:by,t:0,txt:'+'+pts};beep(900,.18,'square',.05,1800);Object.assign(g,{x:g.hx,y:g.hy,d:[0,-1],p:0,st:'house',t:2,fr:false})}
+      else{die(g);return}}}}
+let pop=null,safe=0;
+// ---------- Christmas ----------
+function costume(g,px,py){cx.save();
+  if(g.kind==='pirate'){cx.strokeStyle='#111';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(px-11,py-8);cx.lineTo(px+11,py-1);cx.stroke();cx.fillStyle='#111';cx.fillRect(px+0.8,py-6,7.6,7.6)}
+  if(g.kind==='dark'){cx.fillStyle='#fff';cx.font='700 6.5px Inter';cx.textAlign='center';cx.fillText('AIS OFF',px,py+8)}
+  if(g.kind==='jam'){cx.strokeStyle='#0b0b0b';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(px+8,py-11);cx.lineTo(px+11,py-18);cx.stroke();cx.fillStyle='#c4122f';cx.beginPath();cx.arc(px+11,py-18.5,1.8,0,7);cx.fill();
+    cx.strokeStyle='#0b0b0b';cx.beginPath();cx.moveTo(px-6,py+6);cx.lineTo(px-3,py+3.5);cx.lineTo(px,py+6);cx.lineTo(px+3,py+3.5);cx.lineTo(px+6,py+6);cx.stroke()}
+  cx.restore()}
+const _l=0;const LIGHTS=[[0,-26],[-10,-12],[9,-10],[-18,4],[0,0],[17,6],[-24,20],[-8,16],[8,20],[24,22]],LC=['#ffd23f','#ffffff','#cfd6da','#ff6b78'];
+function trees(){const frac=pel?1-pel.size/pelTotal:0,lit=Math.floor(frac*LIGHTS.length+.0001);
+  [56,532].forEach(tx=>{const ty=210;cx.fillStyle='#6e0f1c';cx.beginPath();cx.moveTo(tx,ty-38);cx.lineTo(tx-34,ty+30);cx.lineTo(tx+34,ty+30);cx.fill();
+    cx.fillStyle='#7a4a2a';cx.fillRect(tx-5,ty+30,10,8);
+    LIGHTS.forEach(([x,y],i)=>{const on=i<lit;cx.fillStyle=on?LC[i%4]:'rgba(255,255,255,.25)';cx.globalAlpha=on?.75+.25*Math.sin(time*5+i):1;cx.beginPath();cx.arc(tx+x,ty+y,on?3.6:2.4,0,7);cx.fill();cx.globalAlpha=1});
+    const full=lit>=LIGHTS.length;cx.fillStyle=full?'#ffd23f':'rgba(255,255,255,.35)';cx.save();cx.translate(tx,ty-42);if(full)cx.scale(1+.12*Math.sin(time*6),1+.12*Math.sin(time*6));cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?3.5:8;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.fill();cx.restore()});
+  // fairy lights along the harbour walls in the middle
+  for(let i=0;i<16;i++){const x=6*T+8+i*((9*T-16)/15),on=i/16<frac;[8*T+4,10*T+T-4].forEach((y,k)=>{cx.fillStyle=on?LC[(i+k)%4]:'rgba(255,255,255,.2)';cx.beginPath();cx.arc(x,y,on?3:2,0,7);cx.fill()})}}
+const FL=[];for(let i=0;i<70;i++)FL.push({x:Math.random()*CW,y:Math.random()*CW,v:18+Math.random()*30,r:1+Math.random()*2.2,ph:Math.random()*6});
+function snow(dt){cx.fillStyle='#fff';FL.forEach(f=>{f.y+=f.v*dt;if(f.y>CW+4){f.y=-4;f.x=Math.random()*CW}cx.globalAlpha=.75;cx.beginPath();cx.arc(f.x+Math.sin(time*.8+f.ph)*8,f.y,f.r,0,7);cx.fill()});cx.globalAlpha=1}
+// Jingle Bells (traditional, public domain) as chiptune
+const NT={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99,c:261.63,g:196,f:174.61,d:146.83};
+const MEL='E1E1E2E1E1E2E1G1C1.5D.5E4F1F1F1.5F.5F1E1E1E.5E.5E1D1D1E1D2G2E1E1E2E1E1E2E1G1C1.5D.5E4F1F1F1.5F.5F1E1E1E.5E.5G1G1F1D1C4'.match(/[A-G][\d.]+/g).map(t=>[t[0],parseFloat(t.slice(1))]);
+const BASS=[['c',4],['c',4],['c',4],['c',4],['f',4],['c',4],['d',4],['g',4],['c',4],['c',4],['c',4],['c',4],['f',4],['c',4],['g',4],['c',4]];
+let music=true,musT=0,musI=0,musOn=false;const BEAT=.19;
+let musBus=null,musNodes=[];
+function tone(f,t0,d,type,v){if(!musBus){musBus=ac.createGain();musBus.connect(ac.destination)}const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d*.95);o.connect(g).connect(musBus);o.start(t0);o.stop(t0+d);musNodes.push(o);o.onended=()=>{const i=musNodes.indexOf(o);if(i>=0)musNodes.splice(i,1)}}
+function stopMusic(){musOn=false;musNodes.forEach(o=>{try{o.stop()}catch(_){}});musNodes=[]}
+function schedule(){if(!ac||!music||!(state==='play'||state==='ready'||state==='road'))return;if(!musOn){musOn=true;musT=ac.currentTime+.1;musI=0}
+  while(musT<ac.currentTime+.4){if(musI===0){let bt=musT;BASS.forEach(([n,b])=>{tone(NT[n],bt,b*BEAT*.9,'triangle',.05);bt+=b*BEAT})}
+    const[n,b]=MEL[musI];tone(NT[n],musT,b*BEAT*.9,'square',.018);musT+=b*BEAT;musI=(musI+1)%MEL.length}}
+setInterval(()=>{if(!(state==='play'||state==='ready'||state==='road')&&musOn)stopMusic();schedule()},120);
+function setSound(on){music=on;const m=document.getElementById('mus');m.setAttribute('aria-pressed',on);m.setAttribute('aria-label',on?'Sound on':'Sound off');const c=document.getElementById('onbSnd');if(c){c.setAttribute('aria-pressed',on);c.querySelector('span').textContent=on?'Turn off':'Turn on';document.getElementById('onbSndT').textContent=on?'This game is best with sound! But you can turn it off if you want.':'Sound is off. You can turn it on again anytime.'}if(!on)stopMusic()}
+document.getElementById('mus').addEventListener('click',()=>setSound(!music));
+document.getElementById('onbSnd').addEventListener('click',()=>setSound(!music));
+
+
+// ---------- haptics: Android uses vibrate; iPhone (iOS 18+) gives a tick when a switch control is toggled ----------
+function haptic(){try{if(navigator.vibrate){navigator.vibrate(10);return}document.getElementById('hapL').click()}catch(_){}}
+// ---------- share your score + challenge links ----------
+const clean=v=>String(v||'').toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').replace(/[^a-z0-9]+/g,'').slice(0,20);
+const nice=v=>v?v.charAt(0).toUpperCase()+v.slice(1):'';
+let chal=null;{const m=/^#beat-(\d{1,7})(?:-([a-z0-9]{1,20}))?$/.exec(location.hash);if(m)chal={score:+m[1],name:nice(m[2]||'')}}
+let chalBeaten=false;
+function chalLabel(){return chal?`Beat ${chal.score.toLocaleString('en-GB')}${chal.name?' ('+chal.name+')':''}`:''}
+const SHARE_URL='https://ruttistudio.github.io/ri/';
+const baseUrl=()=>SHARE_URL||location.href.split('#')[0];
+function chalUrl(){const n=clean(document.getElementById('shareName').value);return `${baseUrl()}#beat-${score}${n?'-'+n:''}`}
+const RI_LOGO=new Image();RI_LOGO.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 56" fill="#fcf8eb"><path d="M11.8078 40.2669C11.8078 40.7806 11.9681 41.3734 12.8495 41.571L16.6156 42.2824V47.2224H-0.732422V42.2824L3.11379 41.571C3.99521 41.3339 4.15547 40.7806 4.15547 40.2669V5.76581C4.15547 5.25205 3.99521 4.69877 3.11379 4.46165L-0.732422 3.75029V-1.22925H29.0757C40.4541 -1.22925 44.2602 2.36708 44.2602 12.4052C44.2602 16.5548 43.2185 19.6769 41.1752 21.9295C39.2521 24.0636 36.3675 25.0121 33.5629 25.2887C32.5213 25.4468 31.6398 25.6049 31.6398 26.751C31.6398 27.3438 31.9203 27.6995 32.2809 28.2132L40.2537 39.7926C41.1352 41.0968 42.0166 41.2944 43.6592 41.6896L46.5439 42.3614V47.3014H35.6864L26.4715 33.6275V26.1187H11.8078V40.3064V40.2669ZM34.9251 6.95142C33.7633 5.84485 31.4796 5.21253 26.5116 5.21253H11.8479V19.7559H26.5116C31.4796 19.7559 33.7633 19.0446 34.9251 18.017C36.2473 16.7129 36.3274 14.8159 36.3274 12.4842C36.3274 10.1525 36.2473 8.25558 34.9251 6.95142Z" /><path d="M53.875 47.2619V42.7566L57.1202 42.0848C57.9215 41.9267 58.1619 41.7291 58.1619 40.7806V19.8745C58.1619 18.926 57.9215 18.7284 57.1202 18.5703L53.875 17.938V13.4327H65.4537V40.8202C65.4537 41.7686 65.5739 42.0058 66.4954 42.1243L69.6605 42.7962V47.3014H53.875V47.2619ZM56.5593 -1.22925H65.4938V7.22806H56.5593V-1.22925Z" /><path d="M93.6189 47.7755C84.2438 47.7755 77.3126 46.3133 77.3126 46.3133L78.1941 40.4248C78.1941 40.4248 86.0067 41.9661 92.8177 41.9661C99.6286 41.9661 101.992 40.6619 101.992 37.4608C101.992 33.1136 99.0277 33.904 92.1766 33.4693C84.0435 33.0345 77.1123 33.4693 77.1123 23.4311C77.1123 14.9343 82.2806 13.0374 92.9779 13.0374C100.43 13.0374 107.161 14.5786 107.161 14.5786L106.36 20.1115C106.36 20.1115 99.6286 18.8863 93.1382 18.8863C86.2871 18.8863 84.2038 19.4791 84.2038 23.2731C84.2038 27.5017 88.4105 26.7508 94.7007 27.067C103.715 27.3436 109.244 27.7784 109.244 37.1051C109.244 45.6414 103.114 47.8941 93.659 47.8941" /><path d="M153.481 47.2619H144.106L132.006 32.5605C131.365 31.691 130.684 31.1772 129.522 31.1772C128.12 31.1772 127.679 31.8491 127.679 33.1533V40.7806C127.679 41.7291 127.84 41.9662 128.721 42.0848L131.926 42.7566V47.2619H116.141V42.7566L119.386 42.0848C120.227 41.9267 120.428 41.7291 120.428 40.7806V5.25205C120.428 4.30357 120.187 4.06645 119.386 3.94789L116.141 3.27604V-1.22925H127.719V25.9211C127.719 27.2252 128.16 27.8971 129.562 27.8971C130.604 27.8971 131.405 27.2648 132.046 26.5929L145.027 13.3932H152.72V17.8985L149.234 18.5308C148.553 18.6889 148.192 18.6889 147.672 19.2027L137.655 29.2408L148.353 40.9782C148.954 41.6106 149.234 41.7686 149.995 41.9267L153.521 42.7171V47.2224L153.481 47.2619Z" /><path d="M159.687 47.2619V42.3219L163.533 41.6106C164.414 41.3734 164.574 40.8202 164.574 40.3064V5.76581C164.574 5.25205 164.454 4.69877 163.533 4.46165L159.687 3.75029V-1.22925H177.035V3.71077L173.268 4.42213C172.387 4.65925 172.227 5.21253 172.227 5.72629V40.2273C172.227 40.7411 172.387 41.3339 173.268 41.5315L177.035 42.2429V47.1829H159.687V47.2619Z" /><path d="M210.008 47.264V42.7587L213.253 42.0869C214.054 41.9288 214.295 41.7312 214.295 40.7827V26.5159C214.295 19.7185 212.893 18.7305 206.042 18.7305C202.436 18.7305 198.63 19.3233 196.947 19.5999V40.7827C196.947 41.7312 197.107 41.9683 197.989 42.0869L201.154 42.7587V47.264H185.368V42.7587L188.613 42.0869C189.415 41.9288 189.655 41.7312 189.655 40.7827V19.8766C189.655 18.9281 189.415 18.7305 188.613 18.5724L185.368 17.9401V13.4348H195.264L195.585 15.8455C195.665 16.3593 195.865 17.2287 197.067 17.2287C197.788 17.2287 198.389 16.873 198.99 16.4778L203.638 13.2767C203.638 13.2767 206.642 13.0001 208.005 13.0001C218.702 13.0001 221.667 15.6874 221.667 25.9627V40.8222C221.667 41.7707 221.827 42.0078 222.708 42.1264L225.874 42.7982V47.3035H210.088L210.008 47.264Z" /><path d="M246.107 47.5808C237.092 47.5808 236.01 44.1821 236.01 36.3571V18.8892H229.119V13.4354H236.01V4.38531H243.302V13.3959H253.478V18.8497H243.302V37.4241C243.302 41.2181 243.743 42.2456 247.95 42.2456C249.592 42.2456 252.837 41.6528 252.837 41.6528L253.519 46.5533C253.519 46.5533 250.033 47.5808 246.147 47.5808" /><path d="M294.307 32.6416C291.863 32.7206 287.135 33.2344 281.606 33.2344C276.358 33.2344 273.874 32.7996 273.874 32.7996L270.669 30.626C270.148 30.2704 269.867 30.0332 269.186 30.0332C268.225 30.0332 267.784 30.7051 267.784 31.614V33.1553C267.784 35.408 268.305 37.9373 269.787 39.6366C272.071 42.0473 276.358 42.0473 279.403 42.0473C283.93 42.0473 287.456 41.3755 291.582 40.6641L292.544 45.8808C292.544 45.8808 286.574 47.7778 278.682 47.7778C267.023 47.7778 260.372 45.3275 260.372 30.3889C260.372 26.0812 261.053 21.8921 262.215 19.2442C264.579 14.2252 269.827 13.0001 277.8 13.0001C290.701 13.0001 294.547 16.0431 294.547 27.8596C294.547 29.0847 294.467 30.2703 294.307 32.6811M278.161 18.4934C268.585 18.4934 268.345 20.0346 267.904 27.3063C272.432 27.9782 277.72 27.7411 277.72 27.7411C277.72 27.7411 283.129 27.8991 287.015 27.5039C287.015 19.3628 285.172 18.4934 278.161 18.4934Z" /><path d="M301.111 47.2619V42.7566L304.357 42.0848C305.158 41.9267 305.398 41.7291 305.398 40.7806V5.25205C305.398 4.30357 305.158 4.06645 304.357 3.94789L301.111 3.27604V-1.22925H312.69V40.7806C312.69 41.7291 312.85 41.9662 313.732 42.0848L316.937 42.7566V47.2619H301.111Z" /><path d="M323.028 47.2619V42.7566L326.274 42.0848C327.075 41.9267 327.315 41.7291 327.315 40.7806V5.25205C327.315 4.30357 327.075 4.06645 326.274 3.94789L323.028 3.27604V-1.22925H334.607V40.7806C334.607 41.7291 334.767 41.9662 335.649 42.0848L338.814 42.7566V47.2619H323.028Z" /><path d="M345.712 47.2619V42.7566L348.957 42.0848C349.758 41.9267 349.999 41.7291 349.999 40.7806V19.8745C349.999 18.926 349.758 18.7284 348.957 18.5703L345.712 17.938V13.4327H357.291V40.8202C357.291 41.7686 357.451 42.0058 358.332 42.1243L361.497 42.7962V47.3014H345.712V47.2619ZM348.356 -1.22925H357.291V7.22806H348.356V-1.22925Z" /><path d="M444.548 32.6416C442.104 32.7206 437.376 33.2344 431.848 33.2344C426.599 33.2344 424.115 32.7996 424.115 32.7996L420.95 30.626C420.429 30.2704 420.149 30.0332 419.468 30.0332C418.506 30.0332 418.065 30.7051 418.065 31.614V33.1553C418.065 35.408 418.586 37.9373 420.069 39.6366C422.352 42.0473 426.639 42.0473 429.644 42.0473C434.171 42.0473 437.697 41.3755 441.824 40.6641L442.785 45.8808C442.785 45.8808 436.816 47.7778 428.923 47.7778C417.264 47.7778 410.613 45.3275 410.613 30.3889C410.613 26.0812 411.294 21.8921 412.456 19.2442C414.82 14.2252 420.069 13.0001 428.041 13.0001C440.942 13.0001 444.788 16.0431 444.788 27.8596C444.788 29.0847 444.708 30.2703 444.588 32.6811M428.362 18.4934C418.746 18.4934 418.546 20.0346 418.105 27.3063C422.593 27.9782 427.921 27.7411 427.921 27.7411C427.921 27.7411 433.29 27.8991 437.216 27.5039C437.216 19.3628 435.373 18.4934 428.362 18.4934Z" /><path d="M476.717 47.264V42.7587L479.962 42.0869C480.763 41.9288 481.004 41.7312 481.004 40.7827V26.5159C481.004 19.7185 479.602 18.7305 472.71 18.7305C469.105 18.7305 465.339 19.3233 463.616 19.5999V40.7827C463.616 41.7312 463.776 41.9683 464.657 42.0869L467.823 42.7587V47.264H452.037V42.7587L455.282 42.0869C456.084 41.9288 456.324 41.7312 456.324 40.7827V19.8766C456.324 18.9281 456.084 18.7305 455.282 18.5724L452.037 17.9401V13.4348H461.933L462.214 15.8455C462.294 16.3593 462.534 17.2287 463.696 17.2287C464.417 17.2287 465.018 16.873 465.619 16.4778L470.267 13.2767C470.267 13.2767 473.271 13.0001 474.594 13.0001C485.291 13.0001 488.256 15.6874 488.256 25.9627V40.8222C488.256 41.7707 488.416 42.0078 489.297 42.1264L492.462 42.7982V47.3035H476.677L476.717 47.264Z" /><path d="M515.982 47.7778C503.642 47.7778 499.074 44.379 499.074 30.3889C499.074 16.3988 503.642 13.0001 515.982 13.0001C522.632 13.0001 529.123 14.3833 529.123 14.3833L528.241 19.837C528.241 19.837 523.233 18.8886 517.824 18.8886C508.009 18.8886 506.526 20.6274 506.526 30.3889C506.526 40.1504 508.009 42.0473 517.824 42.0473C523.193 42.0473 528.241 41.0198 528.241 41.0198L529.123 46.3155C529.123 46.3155 524.155 47.7778 515.982 47.7778Z" /><path d="M569.026 32.6416C566.582 32.7206 561.854 33.2344 556.325 33.2344C551.077 33.2344 548.593 32.7996 548.593 32.7996L545.428 30.626C544.907 30.2704 544.626 30.0332 543.945 30.0332C542.984 30.0332 542.543 30.7051 542.543 31.614V33.1553C542.543 35.408 543.064 37.9373 544.546 39.6366C546.83 42.0473 551.117 42.0473 554.122 42.0473C558.649 42.0473 562.175 41.3755 566.301 40.6641L567.263 45.8808C567.263 45.8808 561.253 47.7778 553.4 47.7778C541.742 47.7778 535.091 45.3275 535.091 30.3889C535.091 26.0812 535.732 21.8921 536.934 19.2442C539.298 14.2252 544.546 13.0001 552.519 13.0001C565.46 13.0001 569.266 16.0431 569.266 27.8596C569.266 29.0847 569.186 30.2703 569.026 32.6811M552.839 18.4934C543.264 18.4934 543.024 20.0346 542.583 27.3063C547.07 27.9782 552.399 27.7411 552.399 27.7411C552.399 27.7411 557.807 27.8991 561.694 27.5039C561.694 19.3628 559.851 18.4934 552.839 18.4934Z" /><path d="M372.949 34.8924C373.229 35.09 373.67 35.3271 373.67 35.9989C373.67 36.4337 373.47 36.7103 373.149 37.0265L369.303 40.939C369.303 41.2946 369.223 41.8084 369.223 42.2431C369.223 48.4873 375.273 48.2107 379.72 48.2107H390.417C391.539 48.2107 392.701 48.2107 393.742 48.2897C396.266 48.5663 397.068 49.1591 397.068 51.9256C397.068 53.4668 396.587 54.2572 395.625 54.771H403.999C404.159 53.9016 404.239 52.9136 404.239 51.8465C404.239 43.7449 401.275 42.1641 391.739 42.1641H382.084C376.555 42.1641 376.194 41.6503 376.194 39.2791C376.194 37.8959 376.555 36.4337 376.555 36.4337C376.555 36.4337 379.119 37.3822 384.688 37.3822C397.148 37.3822 401.235 35.3271 401.235 26.0794C401.235 25.5656 401.074 24.3405 401.074 24.3405L396.948 20.1909C396.667 19.9143 396.266 19.5981 396.266 19.0843C396.266 18.373 396.707 17.9778 397.509 17.9778L405.842 17.6221V13.1168L385.048 12.9587C371.627 12.8006 368.942 15.7251 368.942 25.21C368.942 31.5332 370.064 33.1535 372.949 34.8924ZM385.048 18.0568C388.294 18.0568 393.101 18.2149 393.101 18.2149C393.542 20.2304 393.782 23.0364 393.782 25.1309C393.782 31.9679 391.579 32.3236 385.088 32.3236C378.598 32.3236 376.515 32.0865 376.515 25.2495C376.515 18.4125 378.358 18.0568 385.088 18.0568" /></svg>');
+const RI_LOGO_NAVY=new Image();RI_LOGO_NAVY.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 56" fill="#0b1c3c"><path d="M11.8078 40.2669C11.8078 40.7806 11.9681 41.3734 12.8495 41.571L16.6156 42.2824V47.2224H-0.732422V42.2824L3.11379 41.571C3.99521 41.3339 4.15547 40.7806 4.15547 40.2669V5.76581C4.15547 5.25205 3.99521 4.69877 3.11379 4.46165L-0.732422 3.75029V-1.22925H29.0757C40.4541 -1.22925 44.2602 2.36708 44.2602 12.4052C44.2602 16.5548 43.2185 19.6769 41.1752 21.9295C39.2521 24.0636 36.3675 25.0121 33.5629 25.2887C32.5213 25.4468 31.6398 25.6049 31.6398 26.751C31.6398 27.3438 31.9203 27.6995 32.2809 28.2132L40.2537 39.7926C41.1352 41.0968 42.0166 41.2944 43.6592 41.6896L46.5439 42.3614V47.3014H35.6864L26.4715 33.6275V26.1187H11.8078V40.3064V40.2669ZM34.9251 6.95142C33.7633 5.84485 31.4796 5.21253 26.5116 5.21253H11.8479V19.7559H26.5116C31.4796 19.7559 33.7633 19.0446 34.9251 18.017C36.2473 16.7129 36.3274 14.8159 36.3274 12.4842C36.3274 10.1525 36.2473 8.25558 34.9251 6.95142Z" /><path d="M53.875 47.2619V42.7566L57.1202 42.0848C57.9215 41.9267 58.1619 41.7291 58.1619 40.7806V19.8745C58.1619 18.926 57.9215 18.7284 57.1202 18.5703L53.875 17.938V13.4327H65.4537V40.8202C65.4537 41.7686 65.5739 42.0058 66.4954 42.1243L69.6605 42.7962V47.3014H53.875V47.2619ZM56.5593 -1.22925H65.4938V7.22806H56.5593V-1.22925Z" /><path d="M93.6189 47.7755C84.2438 47.7755 77.3126 46.3133 77.3126 46.3133L78.1941 40.4248C78.1941 40.4248 86.0067 41.9661 92.8177 41.9661C99.6286 41.9661 101.992 40.6619 101.992 37.4608C101.992 33.1136 99.0277 33.904 92.1766 33.4693C84.0435 33.0345 77.1123 33.4693 77.1123 23.4311C77.1123 14.9343 82.2806 13.0374 92.9779 13.0374C100.43 13.0374 107.161 14.5786 107.161 14.5786L106.36 20.1115C106.36 20.1115 99.6286 18.8863 93.1382 18.8863C86.2871 18.8863 84.2038 19.4791 84.2038 23.2731C84.2038 27.5017 88.4105 26.7508 94.7007 27.067C103.715 27.3436 109.244 27.7784 109.244 37.1051C109.244 45.6414 103.114 47.8941 93.659 47.8941" /><path d="M153.481 47.2619H144.106L132.006 32.5605C131.365 31.691 130.684 31.1772 129.522 31.1772C128.12 31.1772 127.679 31.8491 127.679 33.1533V40.7806C127.679 41.7291 127.84 41.9662 128.721 42.0848L131.926 42.7566V47.2619H116.141V42.7566L119.386 42.0848C120.227 41.9267 120.428 41.7291 120.428 40.7806V5.25205C120.428 4.30357 120.187 4.06645 119.386 3.94789L116.141 3.27604V-1.22925H127.719V25.9211C127.719 27.2252 128.16 27.8971 129.562 27.8971C130.604 27.8971 131.405 27.2648 132.046 26.5929L145.027 13.3932H152.72V17.8985L149.234 18.5308C148.553 18.6889 148.192 18.6889 147.672 19.2027L137.655 29.2408L148.353 40.9782C148.954 41.6106 149.234 41.7686 149.995 41.9267L153.521 42.7171V47.2224L153.481 47.2619Z" /><path d="M159.687 47.2619V42.3219L163.533 41.6106C164.414 41.3734 164.574 40.8202 164.574 40.3064V5.76581C164.574 5.25205 164.454 4.69877 163.533 4.46165L159.687 3.75029V-1.22925H177.035V3.71077L173.268 4.42213C172.387 4.65925 172.227 5.21253 172.227 5.72629V40.2273C172.227 40.7411 172.387 41.3339 173.268 41.5315L177.035 42.2429V47.1829H159.687V47.2619Z" /><path d="M210.008 47.264V42.7587L213.253 42.0869C214.054 41.9288 214.295 41.7312 214.295 40.7827V26.5159C214.295 19.7185 212.893 18.7305 206.042 18.7305C202.436 18.7305 198.63 19.3233 196.947 19.5999V40.7827C196.947 41.7312 197.107 41.9683 197.989 42.0869L201.154 42.7587V47.264H185.368V42.7587L188.613 42.0869C189.415 41.9288 189.655 41.7312 189.655 40.7827V19.8766C189.655 18.9281 189.415 18.7305 188.613 18.5724L185.368 17.9401V13.4348H195.264L195.585 15.8455C195.665 16.3593 195.865 17.2287 197.067 17.2287C197.788 17.2287 198.389 16.873 198.99 16.4778L203.638 13.2767C203.638 13.2767 206.642 13.0001 208.005 13.0001C218.702 13.0001 221.667 15.6874 221.667 25.9627V40.8222C221.667 41.7707 221.827 42.0078 222.708 42.1264L225.874 42.7982V47.3035H210.088L210.008 47.264Z" /><path d="M246.107 47.5808C237.092 47.5808 236.01 44.1821 236.01 36.3571V18.8892H229.119V13.4354H236.01V4.38531H243.302V13.3959H253.478V18.8497H243.302V37.4241C243.302 41.2181 243.743 42.2456 247.95 42.2456C249.592 42.2456 252.837 41.6528 252.837 41.6528L253.519 46.5533C253.519 46.5533 250.033 47.5808 246.147 47.5808" /><path d="M294.307 32.6416C291.863 32.7206 287.135 33.2344 281.606 33.2344C276.358 33.2344 273.874 32.7996 273.874 32.7996L270.669 30.626C270.148 30.2704 269.867 30.0332 269.186 30.0332C268.225 30.0332 267.784 30.7051 267.784 31.614V33.1553C267.784 35.408 268.305 37.9373 269.787 39.6366C272.071 42.0473 276.358 42.0473 279.403 42.0473C283.93 42.0473 287.456 41.3755 291.582 40.6641L292.544 45.8808C292.544 45.8808 286.574 47.7778 278.682 47.7778C267.023 47.7778 260.372 45.3275 260.372 30.3889C260.372 26.0812 261.053 21.8921 262.215 19.2442C264.579 14.2252 269.827 13.0001 277.8 13.0001C290.701 13.0001 294.547 16.0431 294.547 27.8596C294.547 29.0847 294.467 30.2703 294.307 32.6811M278.161 18.4934C268.585 18.4934 268.345 20.0346 267.904 27.3063C272.432 27.9782 277.72 27.7411 277.72 27.7411C277.72 27.7411 283.129 27.8991 287.015 27.5039C287.015 19.3628 285.172 18.4934 278.161 18.4934Z" /><path d="M301.111 47.2619V42.7566L304.357 42.0848C305.158 41.9267 305.398 41.7291 305.398 40.7806V5.25205C305.398 4.30357 305.158 4.06645 304.357 3.94789L301.111 3.27604V-1.22925H312.69V40.7806C312.69 41.7291 312.85 41.9662 313.732 42.0848L316.937 42.7566V47.2619H301.111Z" /><path d="M323.028 47.2619V42.7566L326.274 42.0848C327.075 41.9267 327.315 41.7291 327.315 40.7806V5.25205C327.315 4.30357 327.075 4.06645 326.274 3.94789L323.028 3.27604V-1.22925H334.607V40.7806C334.607 41.7291 334.767 41.9662 335.649 42.0848L338.814 42.7566V47.2619H323.028Z" /><path d="M345.712 47.2619V42.7566L348.957 42.0848C349.758 41.9267 349.999 41.7291 349.999 40.7806V19.8745C349.999 18.926 349.758 18.7284 348.957 18.5703L345.712 17.938V13.4327H357.291V40.8202C357.291 41.7686 357.451 42.0058 358.332 42.1243L361.497 42.7962V47.3014H345.712V47.2619ZM348.356 -1.22925H357.291V7.22806H348.356V-1.22925Z" /><path d="M444.548 32.6416C442.104 32.7206 437.376 33.2344 431.848 33.2344C426.599 33.2344 424.115 32.7996 424.115 32.7996L420.95 30.626C420.429 30.2704 420.149 30.0332 419.468 30.0332C418.506 30.0332 418.065 30.7051 418.065 31.614V33.1553C418.065 35.408 418.586 37.9373 420.069 39.6366C422.352 42.0473 426.639 42.0473 429.644 42.0473C434.171 42.0473 437.697 41.3755 441.824 40.6641L442.785 45.8808C442.785 45.8808 436.816 47.7778 428.923 47.7778C417.264 47.7778 410.613 45.3275 410.613 30.3889C410.613 26.0812 411.294 21.8921 412.456 19.2442C414.82 14.2252 420.069 13.0001 428.041 13.0001C440.942 13.0001 444.788 16.0431 444.788 27.8596C444.788 29.0847 444.708 30.2703 444.588 32.6811M428.362 18.4934C418.746 18.4934 418.546 20.0346 418.105 27.3063C422.593 27.9782 427.921 27.7411 427.921 27.7411C427.921 27.7411 433.29 27.8991 437.216 27.5039C437.216 19.3628 435.373 18.4934 428.362 18.4934Z" /><path d="M476.717 47.264V42.7587L479.962 42.0869C480.763 41.9288 481.004 41.7312 481.004 40.7827V26.5159C481.004 19.7185 479.602 18.7305 472.71 18.7305C469.105 18.7305 465.339 19.3233 463.616 19.5999V40.7827C463.616 41.7312 463.776 41.9683 464.657 42.0869L467.823 42.7587V47.264H452.037V42.7587L455.282 42.0869C456.084 41.9288 456.324 41.7312 456.324 40.7827V19.8766C456.324 18.9281 456.084 18.7305 455.282 18.5724L452.037 17.9401V13.4348H461.933L462.214 15.8455C462.294 16.3593 462.534 17.2287 463.696 17.2287C464.417 17.2287 465.018 16.873 465.619 16.4778L470.267 13.2767C470.267 13.2767 473.271 13.0001 474.594 13.0001C485.291 13.0001 488.256 15.6874 488.256 25.9627V40.8222C488.256 41.7707 488.416 42.0078 489.297 42.1264L492.462 42.7982V47.3035H476.677L476.717 47.264Z" /><path d="M515.982 47.7778C503.642 47.7778 499.074 44.379 499.074 30.3889C499.074 16.3988 503.642 13.0001 515.982 13.0001C522.632 13.0001 529.123 14.3833 529.123 14.3833L528.241 19.837C528.241 19.837 523.233 18.8886 517.824 18.8886C508.009 18.8886 506.526 20.6274 506.526 30.3889C506.526 40.1504 508.009 42.0473 517.824 42.0473C523.193 42.0473 528.241 41.0198 528.241 41.0198L529.123 46.3155C529.123 46.3155 524.155 47.7778 515.982 47.7778Z" /><path d="M569.026 32.6416C566.582 32.7206 561.854 33.2344 556.325 33.2344C551.077 33.2344 548.593 32.7996 548.593 32.7996L545.428 30.626C544.907 30.2704 544.626 30.0332 543.945 30.0332C542.984 30.0332 542.543 30.7051 542.543 31.614V33.1553C542.543 35.408 543.064 37.9373 544.546 39.6366C546.83 42.0473 551.117 42.0473 554.122 42.0473C558.649 42.0473 562.175 41.3755 566.301 40.6641L567.263 45.8808C567.263 45.8808 561.253 47.7778 553.4 47.7778C541.742 47.7778 535.091 45.3275 535.091 30.3889C535.091 26.0812 535.732 21.8921 536.934 19.2442C539.298 14.2252 544.546 13.0001 552.519 13.0001C565.46 13.0001 569.266 16.0431 569.266 27.8596C569.266 29.0847 569.186 30.2703 569.026 32.6811M552.839 18.4934C543.264 18.4934 543.024 20.0346 542.583 27.3063C547.07 27.9782 552.399 27.7411 552.399 27.7411C552.399 27.7411 557.807 27.8991 561.694 27.5039C561.694 19.3628 559.851 18.4934 552.839 18.4934Z" /><path d="M372.949 34.8924C373.229 35.09 373.67 35.3271 373.67 35.9989C373.67 36.4337 373.47 36.7103 373.149 37.0265L369.303 40.939C369.303 41.2946 369.223 41.8084 369.223 42.2431C369.223 48.4873 375.273 48.2107 379.72 48.2107H390.417C391.539 48.2107 392.701 48.2107 393.742 48.2897C396.266 48.5663 397.068 49.1591 397.068 51.9256C397.068 53.4668 396.587 54.2572 395.625 54.771H403.999C404.159 53.9016 404.239 52.9136 404.239 51.8465C404.239 43.7449 401.275 42.1641 391.739 42.1641H382.084C376.555 42.1641 376.194 41.6503 376.194 39.2791C376.194 37.8959 376.555 36.4337 376.555 36.4337C376.555 36.4337 379.119 37.3822 384.688 37.3822C397.148 37.3822 401.235 35.3271 401.235 26.0794C401.235 25.5656 401.074 24.3405 401.074 24.3405L396.948 20.1909C396.667 19.9143 396.266 19.5981 396.266 19.0843C396.266 18.373 396.707 17.9778 397.509 17.9778L405.842 17.6221V13.1168L385.048 12.9587C371.627 12.8006 368.942 15.7251 368.942 25.21C368.942 31.5332 370.064 33.1535 372.949 34.8924ZM385.048 18.0568C388.294 18.0568 393.101 18.2149 393.101 18.2149C393.542 20.2304 393.782 23.0364 393.782 25.1309C393.782 31.9679 391.579 32.3236 385.088 32.3236C378.598 32.3236 376.515 32.0865 376.515 25.2495C376.515 18.4125 378.358 18.0568 385.088 18.0568" /></svg>');
+function scoreCard(){// 4:5 portrait (1080x1350): big in the LinkedIn and Instagram feeds, readable on a phone
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const keep=cx;cx=c.getContext('2d');
+  cx.fillStyle='#0b1c3c';cx.fillRect(0,0,W,H);
+  // soft round snow
+  const clear=[[200,60,880,240],[350,260,730,750],[220,770,860,1290]];for(let i=0;i<60;i++){const x=(i*211+37)%W,y=(i*137+50)%(H-160),r=3+(i%3)*2.5;if(clear.some(([a,b,c,d])=>x>a-12&&x<c+12&&y>b-12&&y<d+12))continue;cx.fillStyle='#ffffff';cx.globalAlpha=.35+(i%3)*.2;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}cx.globalAlpha=1;
+  cx.textAlign='center';cx.fillStyle='#f2a5a5';cx.font='500 120px new-kansas,Georgia,serif';cx.fillText('Safe Passage',W/2,190);
+  figTree(cx,W/2-78*2.1,310,2.1,1,false);
+  const beat=chal&&score>chal.score&&chal.name;
+  cx.font='700 72px Inter,sans-serif';cx.fillStyle='#b7d98b';
+  if(beat){cx.fillText(`I beat ${chal.name}.`,W/2,855);cx.fillText('Can you beat me?',W/2,945)}else{cx.fillText('Can you beat me?',W/2,900)}
+  cx.font='600 34px Inter,sans-serif';cx.fillStyle='#a8dafc';cx.fillText('My score',W/2,1030);
+  cx.fillStyle='#ffffff';cx.font='700 96px Inter,sans-serif';cx.fillText(score.toLocaleString('en-GB'),W/2,1132);
+  cx.font='500 26px Inter,sans-serif';cx.fillStyle='rgba(252,248,235,.8)';cx.fillText('A Christmas game from',W/2,1214);if(RI_LOGO.complete&&RI_LOGO.naturalWidth!==0){const lw=300,lh=lw*56/570;cx.drawImage(RI_LOGO,W/2-lw/2,1234,lw,lh)}else cx.fillText('Risk Intelligence',W/2,1262);
+  // snowy ground
+  cx.fillStyle='#ffffff';cx.beginPath();cx.moveTo(0,H-26);for(let x=0;x<=W;x+=90)cx.quadraticCurveTo(x+45,H-50+(x/90%2)*10,x+90,H-34);cx.lineTo(W,H);cx.lineTo(0,H);cx.fill();
+  cx.textAlign='left';cx=keep;return c}
+
+let cardBlob=null;
+function openShare(){const box=document.getElementById('share');box.hidden=false;const nm=document.getElementById('shareName');
+  try{nm.value=localStorage.getItem('sp-name')||''}catch(_){}
+  const c=scoreCard(),du=c.toDataURL('image/png');document.getElementById('shareImg').src=du;c.toBlob(b=>{cardBlob=b;
+    try{const f=new File([b],'safe-passage-score.png',{type:'image/png'});const can=!!(navigator.canShare&&navigator.canShare({files:[f]}));document.getElementById('shareNative').hidden=!can}catch(_){}} ,'image/png');
+  updLinks();document.getElementById('shareNote').textContent=''}
+function updLinks(){document.getElementById('shareLi').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(chalUrl())}
+document.getElementById('shareLi').addEventListener('click',()=>{const t=shareText()+' '+chalUrl();try{navigator.clipboard.writeText(t).then(()=>{document.getElementById('shareNote').textContent='Your score text is copied. Paste it into the LinkedIn post.'}).catch(()=>{})}catch(_){}});
+document.getElementById('shareName').addEventListener('input',e=>{try{localStorage.setItem('sp-name',e.target.value)}catch(_){}updLinks()});
+const shareText=()=>`I scored ${score.toLocaleString('en-GB')} in Safe Passage, the Christmas game from Risk Intelligence. Can you beat it?`;
+document.getElementById('shareCopy').addEventListener('click',async()=>{const t=shareText()+' '+chalUrl(),n=document.getElementById('shareNote');
+  try{await navigator.clipboard.writeText(t);n.textContent='Copied. Paste it anywhere.'}catch(_){n.textContent=t}});
+document.getElementById('shareNative').addEventListener('click',async()=>{const n=document.getElementById('shareNote');
+  try{const f=new File([cardBlob],'safe-passage-score.png',{type:'image/png'});await navigator.share({files:[f],text:shareText()+' '+chalUrl()})}catch(e){if(e&&e.name!=='AbortError')n.textContent='Sharing is not available here. Use the link instead.'}});
+
+// ---------- LandRisk bonus: the ring road ----------
+const RC=MARG+ROADW/2,RX2=CW-RC,RY2=CH-RC,SW=RX2-RC,SH2=RY2-RC,SIDE=SW;
+// the road's corner follows one shared UI radius (--br, 26px on screen), so the board's corners match every other block
+let RR=44,ARC,LW,LH,PER;function setRing(){const w=(document.getElementById('stage')||{}).clientWidth||CW;RR=Math.max(18,28*CW/w-ROADW/2);ARC=Math.PI*RR/2;LW=SW-2*RR;LH=SH2-2*RR;PER=2*(LW+LH)+4*ARC}setRing();addEventListener('resize',setRing);
+// the road ring has rounded corners; the truck follows the curve
+function ringPt(s){s=((s%PER)+PER)%PER;
+  const seg=[[LW,RC+RR,RC,1,0],[ARC,RX2-RR,RC+RR,-Math.PI/2],[LH,RX2,RC+RR,0,1],[ARC,RX2-RR,RY2-RR,0],[LW,RX2-RR,RY2,-1,0],[ARC,RC+RR,RY2-RR,Math.PI/2],[LH,RC,RY2-RR,0,-1],[ARC,RC+RR,RC+RR,Math.PI]];
+  for(let i=0;i<8;i++){const g=seg[i];if(s<=g[0]||i===7){if(i%2===0){const a=Math.atan2(g[4],g[3]);return[g[1]+g[3]*s,g[2]+g[4]*s,a,[g[4],-g[3]]]}
+      const t=g[3]+s/RR,x=g[1]+Math.cos(t)*RR,y=g[2]+Math.sin(t)*RR,a=t+Math.PI/2;return[x,y,a,[0,0]]}s-=g[0]}}
+// ---------- LandRisk: the truck drives round the whole game; now and then the road ends and you must park ----------
+let tr={s:SIDE*.6,v:85,alert:null,signs:[],park:0,cool:0,next:11,msg:'',msgT:9},roadDemo=false;
+const ZONE=120,PERF=30;
+function resetTruck(){tr={s:SIDE*.6,v:85+6*(level-1),alert:null,signs:[],park:0,cool:0,next:11,msg:'',msgT:9}}
+function say(m){tr.msg=m;tr.msgT=0}
+function park(){if(state!=='play'||tr.park>0||tr.cool>0)return;haptic();
+  if(!tr.alert){tr.cool=.4;return}
+  const d=tr.alert.bar-tr.s;
+  if(d>ZONE){score=Math.max(0,score-50);tr.cool=.6;say('Too early! -50');beep(160,.2,'square',.05);return}
+  const pts=d<PERF?300:150;score+=pts;tr.signs.push(tr.s);tr.park=1;tr.alert=null;tr.next=16+Math.random()*12;
+  pop={x:7,y:9.3,t:0,txt:(d<PERF?'Perfect stop! +':'Parked +')+pts};say(d<PERF?'Perfect stop!':'Parked safely');beep(660,.1);setTimeout(()=>beep(d<PERF?1180:880,.18),100)}
+function updateTruck(dt){tr.msgT+=dt;if(tr.cool>0)tr.cool-=dt;if(tr.park>0){tr.park-=dt;return}
+  tr.s+=tr.v*dt;
+  if(!tr.alert){tr.next-=dt;if(tr.next<=0){tr.alert={bar:tr.s+tr.v*3.4};say('Road ends ahead! Park!');beep(880,.1,'square',.05);setTimeout(()=>beep(880,.1,'square',.05),160);setTimeout(()=>beep(880,.1,'square',.05),320)}}
+  else if(tr.s>=tr.alert.bar-6){tr.s=tr.alert.bar-6;tr.alert=null;tr.next=16+Math.random()*12;die({kind:'road'})}}
+function drawFrame(){cx.clearRect(0,0,CW,CH);cx.fillStyle='#9d9d69';cx.beginPath();cx.roundRect(0,0,CW,CH,RR+ROADW/2);cx.fill()}
+const STARS=[[22,22,1],[740,30,.8],[30,400,.7],[746,380,1],[20,744,.8],[748,742,.9],[384,14,.6],[390,756,.7],[12,210,.5],[756,560,.6]];
+function stars(){cx.fillStyle='#f3ead6';STARS.forEach(([x,y,s],i)=>{const k=s*(.75+.25*Math.sin(time*2+i));cx.save();cx.translate(x,y);cx.scale(k,k);cx.beginPath();for(let j=0;j<8;j++){const a=-Math.PI/2+j*Math.PI/4,r=j%2?2.2:8;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.fill();cx.restore()})}
+function truck(x,y,a){cx.save();cx.translate(x,y);cx.rotate(a);cx.scale(1.35,1.35);cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(-21,-7,46,17);
+  cx.fillStyle='#fff200';cx.beginPath();cx.roundRect(-24,-9,32,18,2);cx.fill();cx.fillStyle='#0b1c3c';cx.beginPath();cx.roundRect(10,-8.5,13,17,[2,5,5,2]);cx.fill();cx.strokeStyle='#fcf8eb';cx.lineWidth=1.2;cx.stroke();cx.fillStyle='#61aee1';cx.fillRect(18.5,-6,3,12);cx.restore()}
+function drawRoad(){
+  cx.strokeStyle='#9d9d69';cx.lineWidth=ROADW;cx.beginPath();cx.roundRect(RC,RC,SW,SH2,RR);cx.stroke();
+  if(tr.alert){cx.strokeStyle=`rgba(238,143,138,${.35+.3*Math.sin(time*10)})`;cx.beginPath();cx.roundRect(RC,RC,SW,SH2,RR);cx.stroke()}
+  cx.strokeStyle='#fcf8eb';cx.lineWidth=2;cx.setLineDash([14,14]);cx.beginPath();cx.roundRect(RC,RC,SW,SH2,RR);cx.stroke();cx.setLineDash([]);
+  tr.signs.forEach(s0=>{const[x,y]=ringPt(s0);cx.fillStyle='#0b1c3c';cx.beginPath();cx.roundRect(x-12,y-12,24,24,5);cx.fill();cx.fillStyle='#f2a5a5';cx.font='800 16px Inter';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('P',x,y+1);cx.textBaseline='alphabetic'});
+  if(tr.alert){for(let k=0;k<=ZONE;k+=4){const[x,y]=ringPt(tr.alert.bar-k);cx.fillStyle=k<PERF?'rgba(238,143,138,.95)':'rgba(239,229,207,.55)';cx.fillRect(x-18,y-18,36,36)}
+    const[x,y,a]=ringPt(tr.alert.bar);cx.save();cx.translate(x,y);cx.rotate(a);for(let i=0;i<5;i++){cx.fillStyle=i%2?'#a81d1d':'#fff6e6';cx.fillRect(-4,-20+i*8,8,8)}cx.restore()}
+  const[x,y,a]=ringPt(tr.s);truck(x,y,a);
+  if(tr.park>0){cx.fillStyle='#0b1c3c';cx.font='800 14px Inter';cx.textAlign='center';cx.fillText('z z z',x,y-22)}
+  if(tr.alert&&state==='play'){const t='Road ends ahead! Park!',w=250;cx.fillStyle='#f2a5a5';cx.beginPath();cx.roundRect(CW/2-w/2,OFF+10,w,34,17);cx.fill();cx.fillStyle='#0b1c3c';cx.font='800 17px Inter';cx.textAlign='center';cx.fillText(t,CW/2,OFF+33)}}
+
+// drawing
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
+function drawMaze(){cx.fillStyle='#0b1c3c';cx.fillRect(0,0,C*T,R*T);
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++){if(MAP[y][x]!=='#')continue;
+    cx.fillStyle='#61aee1';const u=wall(x,y-1),d=wall(x,y+1),l=x===0||wall(x-1,y),r=x===C-1||wall(x+1,y);
+    cx.beginPath();cx.roundRect(x*T+(l?0:3),y*T+(u?0:3),T-(l?0:3)-(r?0:3)+(r?1:0),T-(u?0:3)-(d?0:3)+(d?1:0),[u||l?0:9,u||r?0:9,d||r?0:9,d||l?0:9]);cx.fill()}
+  cx.fillStyle='#f2a5a5';cx.fillRect(7*T+3,5*T+T/2-2,T-6,4)}
+// the Christmas tree in the middle of the harbour: it lights up as you collect the lights
+const TREE_L=[[0,-1.25],[-.42,-.72],[.38,-.62],[-.75,-.1],[.05,-.2],[.7,0],[-1.05,.55],[-.4,.45],[.35,.5],[1.0,.6],[-.2,-1.0],[.55,-.95]];
+function bigTree(){cx.fillStyle='#fcf8eb';cx.beginPath();cx.roundRect(5*T+3,4*T+3,5*T-6,4*T-6,10);cx.fill();const cx0=7.5*T,top=3.75*T,bot=7.95*T,hw=2.35*T,frac=pel?1-pel.size/pelTotal:0,lit=Math.floor(frac*TREE_L.length+1e-6);
+  cx.fillStyle='#6cb86a';cx.beginPath();cx.moveTo(cx0,top);cx.lineTo(cx0-hw,bot);cx.lineTo(cx0+hw,bot);cx.closePath();cx.fill();
+  const sx=T*1.45,sy=T*1.45,my=(top+bot)/2+T*.25;
+  TREE_L.forEach(([u,v],i)=>{const px=cx0+u*sx,py=my+v*sy,on=i<lit;if(on){const tw=.75+.25*Math.sin(time*5+i);cx.fillStyle='#f2c14e';cx.globalAlpha=.3*tw;cx.beginPath();cx.arc(px,py,7,0,7);cx.fill();cx.globalAlpha=1;cx.fillStyle=i%3===0?'#f2a5a5':i%3===1?'#f2c14e':'#ffffff'}else cx.fillStyle='rgba(255,255,255,.22)';
+    cx.beginPath();cx.arc(px,py,on?3.4:2.4,0,7);cx.fill()});
+  const full=lit>=TREE_L.length,k=full?1+.12*Math.sin(time*6):1;cx.save();cx.translate(cx0,top-2);cx.scale(k,k);cx.fillStyle=full?'#f2c14e':'rgba(255,255,255,.4)';cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?3.6:8.5;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.fill();cx.restore()}
+const LCOL=['#f2c14e','#f2c14e','#f2c14e','#f2c14e'];
+function gift(x,y,s,i=0){const tw=.75+.25*Math.sin(time*4+i*1.7),r=s*1.9*tw;cx.fillStyle='#ffffff';cx.globalAlpha=.25;cx.beginPath();cx.arc(x,y,s*1.3,0,7);cx.fill();cx.globalAlpha=1;
+  cx.beginPath();cx.moveTo(x,y-r);cx.quadraticCurveTo(x,y,x+r*.55,y);cx.quadraticCurveTo(x,y,x,y+r);cx.quadraticCurveTo(x,y,x-r*.55,y);cx.quadraticCurveTo(x,y,x,y-r);cx.fill()}
+function drawPel(){for(const k of pel){const[x,y]=k.split(',').map(Number),px=x*T+T/2,py=y*T+T/2;
+  if(MAP[y][x]==='o')pin(px,py+1,1+.15*Math.sin(time*7))
+  else gift(px,py,3.6,x*3+y*5)}}
+function pin(x,y,s){cx.save();cx.translate(x,y);cx.scale(s,s);cx.fillStyle='#f2a5a5';cx.beginPath();cx.arc(0,-4,8,Math.PI*.78,Math.PI*.22);cx.lineTo(0,10);cx.closePath();cx.fill();
+  cx.fillStyle='#a81d1d';cx.beginPath();cx.arc(0,-4,3.4,0,7);cx.fill();cx.restore()}
+function tanker(px,py,ang,s=1){cx.save();cx.translate(px,py);cx.rotate(ang);cx.scale(s*1.15,s*1.15);
+  cx.fillStyle='#f2a5a5';cx.beginPath();cx.moveTo(-12,-8);cx.lineTo(6,-8);cx.quadraticCurveTo(14,-8,15,0);cx.quadraticCurveTo(14,8,6,8);cx.lineTo(-12,8);cx.closePath();cx.fill();
+  cx.fillStyle='#fcf8eb';cx.fillRect(-11,-6,7,12);cx.fillStyle='#a81d1d';cx.fillRect(-10,-2.5,3,5);cx.restore()}
+function ghost(g,px,py,col,eye,face=true){const sw=Math.sin(time*3+(g?g.hx+g.rel:0))*.1;cx.save();cx.translate(px,py);cx.rotate(sw);cx.translate(-px,-py);
+  cx.fillStyle='#fff200';cx.beginPath();cx.roundRect(px-4,py-15,8,4,1.5);cx.fill();cx.strokeStyle='#fff200';cx.lineWidth=1.3;cx.beginPath();cx.arc(px,py-17,2.2,0,7);cx.stroke();
+  cx.fillStyle=col;cx.beginPath();cx.roundRect(px-11,py-11,22,22,5);cx.fill();cx.strokeStyle='#fcf8eb';cx.lineWidth=1.6;cx.stroke();
+  cx.fillStyle='rgba(0,0,0,.14)';cx.fillRect(px-11,py+6,22,5);
+  cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.roundRect(px-8,py-9,7,3,1.5);cx.fill();
+  if(g&&g.kind==='thief'){cx.fillStyle='#1a1a1a';cx.fillRect(px-11,py-6,22,7)}
+  if(face){const dx=g?g.d[0]*1.6:0,dy=g?g.d[1]*1.6:0;cx.fillStyle='#fff';[-4.6,4.6].forEach(o=>{cx.beginPath();cx.roundRect(px+o-3.2,py-5.4,6.4,6.4,1.6);cx.fill()});
+    cx.fillStyle=eye;[-4.6,4.6].forEach(o=>{cx.fillRect(px+o-1.5+dx,py-3.7+dy,3,3)})}
+  if(g&&face)costume(g,px,py);cx.restore()}
+let lastDraw=performance.now();
+function draw(){const n=performance.now(),dt=Math.min(.05,(n-lastDraw)/1000);lastDraw=n;drawFrame();cx.save();cx.translate(OFF,OFF);cx.scale(BW/(C*T),BH/(R*T));drawSea();cx.restore();drawRoad();hud()}
+function drawSea(){drawMaze();if(pel)drawPel();
+  if(dest){const px=dest[0]*T+T/2,py=dest[1]*T+T/2,k=.8+.2*Math.sin(time*6);cx.strokeStyle='#f2a5a5';cx.lineWidth=2.5;cx.beginPath();cx.arc(px,py,10*k,0,7);cx.stroke();cx.beginPath();cx.arc(px,py,3,0,7);cx.fillStyle='#f2a5a5';cx.fill()}
+  for(const g of GH){const[gx,gy]=pos(g),px=gx*T+T/2,py=gy*T+T/2;
+    if(g.fr){const flash=fright<1.8&&Math.floor(time*6)%2;ghost(null,px,py,flash?'#fff':'#fcf8eb','#111111');cx.fillStyle='#0b0b0b';cx.fillRect(px-6,py+4,12,2)}
+    else{const a=g.kind==='dark'?.12+.88*Math.max(0,Math.sin(time*1.3)):1;cx.globalAlpha=Math.min(1,a*1.3);ghost(g,px,py,g.col,g.eye);cx.globalAlpha=1;
+      if(g.kind==='jam'&&g.st!=='house'){const[ax,ay]=pos(P);if(Math.hypot(ax-gx,ay-gy)<5){cx.strokeStyle='rgba(255,200,61,.5)';cx.lineWidth=2;for(let r=0;r<3;r++){const rr2=((time*40+r*22)%66)+14;cx.globalAlpha=1-rr2/80;cx.beginPath();cx.arc(px,py,rr2,0,7);cx.stroke()}cx.globalAlpha=1}}}}
+  if((state!=='dying'||Math.floor(msgT*8)%2)&&!(safe>0&&Math.floor(time*10)%2)){const[ax,ay]=pos(P),ang=P.d[0]||P.d[1]?Math.atan2(P.d[1],P.d[0]):Math.atan2(P.want[1],P.want[0]);
+    const jg=GH.find(g=>g.kind==='jam'),jd=jg&&jg.st!=='house'?Math.hypot(ax-pos(jg)[0],ay-pos(jg)[1]):99;const wob=(state==='play'&&(P.d[0]||P.d[1])?Math.sin(time*14)*.06:0)+(jd<5?(Math.random()-.5)*.5:0);tanker(ax*T+T/2,ay*T+T/2,ang+wob,1)}
+  if(pop){pop.t+=1/60;cx.globalAlpha=Math.max(0,1-pop.t);cx.fillStyle='#fff';cx.font='800 17px Inter';cx.textAlign='center';cx.fillText(pop.txt,pop.x*T+T/2,pop.y*T-6-pop.t*20);cx.globalAlpha=1;if(pop.t>1)pop=null}
+  if(state==='ready'){cx.fillStyle='#fff';cx.font='500 26px new-kansas,Georgia,serif';cx.textAlign='center';cx.fillText('Set sail!',7*T+T/2,8*T+T*.78)}
+}
+function figTree(k,x0,y0,sc,frac,glow){// Ruth's Figma tree: 163x190 triangle, apex at 76.7, trunk 39x18, star 84
+  k.save();k.translate(x0,y0);k.scale(sc,sc);
+  k.fillStyle='#4e5624';k.fillRect(62,188,39,18);
+  k.fillStyle='#6c8b23';k.beginPath();k.moveTo(76.7,0);k.lineTo(162.5,190.4);k.lineTo(0,190.4);k.closePath();k.fill();
+  const spots=[[78,62],[60,84],[96,92],[44,112],[78,108],[112,120],[30,142],[60,134],[94,142],[128,150],[20,172],[48,166],[80,170],[112,174],[142,176]],lit=Math.floor(frac*spots.length+1e-6);
+  spots.forEach(([x,y],i)=>{const on=i<lit;if(on){const r=11;k.fillStyle='#ffffff';k.beginPath();k.moveTo(x,y-r);k.quadraticCurveTo(x,y,x+r*.55,y);k.quadraticCurveTo(x,y,x,y+r);k.quadraticCurveTo(x,y,x-r*.55,y);k.quadraticCurveTo(x,y,x,y-r);k.fill()}else{k.fillStyle='rgba(11,28,60,.28)';k.beginPath();k.arc(x,y,4.5,0,7);k.fill()}});
+  const full=lit>=spots.length;k.fillStyle='#fff200';k.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?32*.382:32;k.lineTo(78+Math.cos(a)*r,16+Math.sin(a)*r)}k.closePath();k.fill();
+  k.restore()}
+function hudTree(){const c=document.getElementById('tree');if(!c)return;const k=c.getContext('2d'),frac=pel?1-pel.size/pelTotal:0;k.clearRect(0,0,168,208);figTree(k,2,-2+20,1,frac,true)}
+function hud(){document.body.classList.toggle('alert',!!tr.alert&&state==='play');const tg=document.getElementById('target');if(chal){tg.hidden=false;tg.textContent=chalLabel();tg.style.opacity=score>chal.score?.5:1;
+    if(!chalBeaten&&score>chal.score&&(state==='play'||state==='road')){chalBeaten=true;pop={x:7,y:7,t:-0.8,txt:chal.name?`You beat ${chal.name}!`:'Challenge beaten!'};beep(880,.12);setTimeout(()=>beep(1320,.2),120)}}
+  document.getElementById('score').textContent=score.toLocaleString('en');document.getElementById('lvl').textContent=Math.max(best,score).toLocaleString('en');document.getElementById('treeL').textContent=Math.round((pel?1-pel.size/pelTotal:0)*100)+'%';document.getElementById('lvlN').textContent=level;
+  hudTree();
+  document.getElementById('lives').innerHTML='<i></i>'.repeat(Math.max(0,lives))}
+let last=performance.now();
+const sn0=document.getElementById('ovSnow'),snc0=sn0.getContext('2d'),sn1=document.getElementById('onbSnow'),snc1=sn1.getContext('2d'),FLK=[];for(let i=0;i<90;i++)FLK.push({x:Math.random(),y:Math.random(),v:.03+Math.random()*.06,r:1+Math.random()*2.6,ph:Math.random()*6});
+function snowOv(dt){let sn,snc;if(!ov.hidden){sn=sn0;snc=snc0}else if(!document.getElementById('onb').hidden){sn=sn1;snc=snc1}else return;const w=sn.clientWidth,h=sn.clientHeight;if(sn.width!==w||sn.height!==h){sn.width=w;sn.height=h}snc.clearRect(0,0,w,h);
+  // snow gathers around the circle and text, but never falls across them
+  const box=sn.parentElement.querySelector('.onb,.ovIn'),br=box.getBoundingClientRect(),x0=Math.max(0,br.left-70),x1=Math.min(w,br.right+70),y0=Math.max(0,br.top-60),y1=Math.min(h,br.bottom+60);
+  const keep=[...box.querySelectorAll('canvas,h2,p,button,img,input,label,a,.dots')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();if(e.tagName==='P'){const rg=document.createRange();rg.selectNodeContents(e);const q=rg.getBoundingClientRect();if(q.width)return{l:q.left-8,r:q.right+8,t:r.top-6,b:r.bottom+6}}return{l:r.left-8,r:r.right+8,t:r.top-6,b:r.bottom+6}});
+  snc.fillStyle='#ffffff';snc.globalAlpha=.95;
+  FLK.forEach((f,i)=>{if(i>=55)return;f.y+=f.v*dt;if(f.y>1.02){f.y=-.02;f.x=Math.random()}const x=x0+f.x*(x1-x0)+Math.sin(time*.9+f.ph)*10,y=y0+f.y*(y1-y0);
+    if(keep.some(k=>x>k.l&&x<k.r&&y>k.t&&y<k.b))return;snc.beginPath();snc.arc(x,y,f.r,0,7);snc.fill()});snc.globalAlpha=1}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();obDraw();snowOv(dt);requestAnimationFrame(loop)}
+newLevel();requestAnimationFrame(loop);try{document.fonts.load('500 30px "new-kansas"');document.fonts.load('500 30px new-kansas');document.fonts.load('italic 500 30px "new-kansas-extra-swash"')}catch(e){}
+ovB2.addEventListener('click',()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}score=0;lives=4;level=1;newLevel();roadDemo=true;startRoad()});
+// input
+const steer=n=>{if(DIRS[n]){dest=null;P.want=DIRS[n].slice();if(P.d[0]===-P.want[0]&&P.d[1]===-P.want[1]&&(P.d[0]||P.d[1])){P.x+=P.d[0];P.y+=P.d[1];P.x=(P.x+C)%C;P.p=1-P.p;P.d=P.want.slice()}}};
+addEventListener('keydown',e=>{if(obOpen){if(e.key==='ArrowRight'){e.preventDefault();document.getElementById('onbNext').click()}if(e.key==='ArrowLeft'){e.preventDefault();document.getElementById('onbBack').click()}return}if((e.key===' '||e.key==='p'||e.key==='P')&&state==='play'){e.preventDefault();park();return}const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'}[e.key];
+  if(k&&(state==='play'||state==='ready')){e.preventDefault();steer(k)}
+  if(e.key==='Escape'&&(state==='play'||state==='paused')){pauseGame();return;if(state==='play'){state='paused';show('Paused','Take a breath. The risks will wait.','Resume','')}else document.getElementById('ovB').click()}});
+document.getElementById('parkB').addEventListener('pointerdown',e=>{e.preventDefault();park()});
+document.querySelectorAll('.pad button[data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();haptic();steer(b.dataset.d)}));
+let sx=0,sy=0,moved=false,down=false,onBoard=false;const st=document.getElementById('stage');
+const playing=()=>state==='play'||state==='ready'||state==='road';
+document.addEventListener('pointerdown',e=>{if(!playing()||e.target.closest('button,.ov'))return;sx=e.clientX;sy=e.clientY;moved=false;down=true;onBoard=st.contains(e.target)});
+document.addEventListener('pointermove',e=>{if(!down||state==='road')return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<16)return;
+  steer(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));if(!moved)haptic();moved=true;sx=e.clientX;sy=e.clientY});
+document.addEventListener('pointerup',e=>{if(!down)return;down=false;if(moved)return;if(!onBoard)return;
+  const r=cv.getBoundingClientRect(),k=CW/r.width,zx=BW/(C*T),zy=BH/(R*T);{const qx=(e.clientX-r.left)*k,qy=(e.clientY-r.top)*k;if(qx<OFF||qy<OFF||qx>CW-OFF||qy>CH-OFF){park();return}}
+  let tx=Math.floor(((e.clientX-r.left)*k-OFF)/zx/T),ty=Math.floor(((e.clientY-r.top)*k-OFF)/zy/T);
+  // nearest open lane to the tap
+  let best=null,bd=9;for(let y=0;y<R;y++)for(let x=0;x<C;x++){if(!canGo(P,x,y))continue;const d=Math.hypot(x-tx,y-ty);if(d<bd){bd=d;best=[x,y]}}
+  if(!best||bd>2.5)return;const rt=findRoute(best[0],best[1]);if(!rt.length)return;dest=best;
+  // heading the wrong way? turn around right away (does not use up the tap)
+  if((P.d[0]||P.d[1])&&P.p>0){const nx=(P.x+P.d[0]+C)%C,ny=P.y+P.d[1],r2=findRoute.call(null,best[0],best[1]);const ahead=rt[0]&&rt[0][0]===nx&&rt[0][1]===ny;
+    if(!ahead){P.x=nx;P.y=ny;P.p=1-P.p;P.d=[-P.d[0],-P.d[1]];P.want=P.d.slice()}}
+  else followRoute();
+  haptic()});
+document.addEventListener('pointercancel',()=>{down=false});
+document.addEventListener('touchmove',e=>{if(playing()&&down)e.preventDefault()},{passive:false});
+// onboarding: one thing at a time
+const SPOOK=g=>()=>ghost(g,0,2,g.col,g.eye);
+// the intro's detailed vessel: same pink hull and cream bridge as the game piece, with more to see
+function bigVessel(){const b=Math.sin(time*1.6);cx.save();cx.translate(3,b*.8);cx.rotate(b*.025);
+  // wake
+  cx.strokeStyle='rgba(252,248,235,.55)';cx.lineWidth=.7;cx.lineCap='round';for(let i=0;i<3;i++){const o=(time*6+i*5)%15;cx.globalAlpha=1-o/15;cx.beginPath();cx.moveTo(-27-o,-5-o*.35);cx.quadraticCurveTo(-29-o,0,-27-o,5+o*.35);cx.stroke()}cx.globalAlpha=1;
+  // hull
+  const hull=()=>{cx.beginPath();cx.moveTo(-25,-8.5);cx.lineTo(9,-8.5);cx.quadraticCurveTo(22,-8.5,27,0);cx.quadraticCurveTo(22,8.5,9,8.5);cx.lineTo(-25,8.5);cx.quadraticCurveTo(-27,8.5,-27,6.5);cx.lineTo(-27,-6.5);cx.quadraticCurveTo(-27,-8.5,-25,-8.5);cx.closePath()};
+  hull();cx.fillStyle='#f2a5a5';cx.fill();cx.strokeStyle='#a81d1d';cx.lineWidth=.6;cx.stroke();
+  // deck rail
+  cx.save();cx.translate(1,0);cx.scale(.86,.78);hull();cx.restore();cx.strokeStyle='rgba(252,248,235,.8)';cx.lineWidth=.45;cx.stroke();
+  // hatches
+  cx.fillStyle='#e48686';for(let k=0;k<4;k++){cx.beginPath();cx.roundRect(-11+k*6,-4.2,4.6,8.4,1);cx.fill()}
+  // bow mast and anchor dots
+  cx.fillStyle='#fcf8eb';cx.beginPath();cx.arc(19,0,1.1,0,7);cx.fill();cx.fillStyle='#a81d1d';cx.beginPath();cx.arc(22.5,-2.6,.55,0,7);cx.arc(22.5,2.6,.55,0,7);cx.fill();
+  // bridge with windows and funnel
+  cx.fillStyle='#fcf8eb';cx.beginPath();cx.roundRect(-25,-6.5,10,13,1.6);cx.fill();
+  cx.fillStyle='#0b1c3c';for(let k=0;k<4;k++)cx.fillRect(-16.6,-4.6+k*2.6,1,1.6);
+  cx.fillStyle='#a81d1d';cx.beginPath();cx.roundRect(-23,-2.2,3.4,4.4,1);cx.fill();
+  // a string of Christmas lights from bridge to bow
+  for(let k=0;k<9;k++){const x=-14+k*3.9,y=x<9?-6.9:-6.9+(x-9)*.36,on=.6+.4*Math.sin(time*4+k);cx.fillStyle=k%2?'#fff200':'#fcf8eb';cx.globalAlpha=on;cx.beginPath();cx.arc(x,y,.75,0,7);cx.arc(x,-y,.75,0,7);cx.fill()}cx.globalAlpha=1;
+  cx.restore()}
+// intro picture for steering: arrow keys on the left, a phone with a tap on the right
+function steerPic(){const key=(x,y,r)=>{cx.fillStyle='#fcf8eb';cx.beginPath();cx.roundRect(x-3.6,y-3.6,7.2,7.2,1.6);cx.fill();cx.save();cx.translate(x,y);cx.rotate(r);cx.fillStyle='#0b1c3c';cx.beginPath();cx.moveTo(0,-1.8);cx.lineTo(1.7,1.2);cx.lineTo(-1.7,1.2);cx.closePath();cx.fill();cx.restore()};
+  key(-15,-4,0);key(-23.4,4.4,-Math.PI/2);key(-15,4.4,Math.PI);key(-6.6,4.4,Math.PI/2);
+  // a pointer clicking (or a finger tapping): rings spread from where it presses
+  const t=(time*1.1)%1,px=14,py=-3;cx.strokeStyle='#b7d98b';cx.lineWidth=.9;for(let r=0;r<2;r++){const q=(t+r*.5)%1;cx.globalAlpha=1-q;cx.beginPath();cx.arc(px,py,1.5+q*8,0,7);cx.stroke()}cx.globalAlpha=1;
+  cx.fillStyle='#b7d98b';cx.beginPath();cx.arc(px,py,1.4,0,7);cx.fill();
+  const pr=t<.18?.88:1;cx.save();cx.translate(px+.3,py+.3);cx.scale(pr*.95,pr*.95);
+  cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,13);cx.lineTo(3.3,10);cx.lineTo(5.6,15.2);cx.lineTo(7.9,14.2);cx.lineTo(5.6,9.2);cx.lineTo(10,9.2);cx.closePath();
+  cx.fillStyle='#fcf8eb';cx.fill();cx.strokeStyle='#0b1c3c';cx.lineWidth=.9;cx.lineJoin='round';cx.stroke();cx.restore()}
+const STEPS=[
+ {t:'Merry Christmas',p:'You are a vessel on Christmas duty. Sail the shipping lanes and collect every Christmas light for the tree.',d:()=>{bigVessel()}},
+ {t:'How to steer',p:'Computer: use the arrow keys, or click on the board where you want to go. Phone: tap on the board where you want to go, swipe, or use the big arrow buttons.',h:'<span class="how"><b>On a computer</b>Use the <strong>arrow keys</strong>, or <strong>click</strong> on the board where you want to go.</span><span class="how"><b>On a phone</b><strong>Tap</strong> on the board where you want to go, <strong>swipe</strong>, or use the big <strong>arrow buttons</strong>.</span>',d:steerPic},
+ {t:'Meet the risks',p:'Pirates chase you the hardest. The dark fleet switches off its AIS and fades out. The jammer scrambles your GPS. Cargo thieves are after your hold.',h:'<span class="risks"><span><b>Pirates</b>chase you the hardest</span><span><b>Dark fleet</b>switches off its AIS</span><span><b>Jammer</b>scrambles your GPS</span><span><b>Cargo thieves</b>are after your hold</span></span>',d:()=>{[-23,-7.7,7.7,23].forEach((x,n)=>{cx.save();cx.translate(x,2+Math.sin(time*2+n)*.8);cx.scale(.5,.5);if(n===1)cx.globalAlpha=.35+.65*Math.abs(Math.sin(time*1.3));ghost(GH[n],0,0,GH[n].col,GH[n].eye);cx.restore()})}},
+ {t:'Your secret weapon: RI alerts',p:'Grab a pin and the risks turn pale for a few seconds. Now you can catch them for bonus points.',d:()=>{pin(-12,0,1.6+.12*Math.sin(time*6));ghost(null,16,2,'#e3eef2','#1f2f3a')}},
+ {t:'Keep an eye on the truck',p:'A truck drives round the harbour all game. When an alert goes off, the road ends ahead: press Park (or Space) before it hits the barrier. Not too early!',d:()=>{cx.save();cx.scale(.6,.6);truck(-10,0,0);for(let i=0;i<4;i++){cx.fillStyle=i%2?'#c4122f':'#fff6e6';cx.fillRect(30,-16+i*8,7,8)}cx.restore()}},
+ {t:'Light up Christmas',p:'Every light you collect goes on your tree, up by the score. Four ships, one goal: safe passage into 2027.',d:()=>{figTree(cx,-16,-21,.2,1,false)}}];
+let ob=0,obOpen=true;const OBG=['','','','','',''];const onb=document.getElementById('onb'),obC=document.getElementById('onbC').getContext('2d');
+function obRender(){const st=STEPS[ob];document.getElementById('onbS').textContent=st.k||`Step ${ob+1} of ${STEPS.length}`;document.getElementById('onbT').textContent=st.t;document.getElementById('onbG').textContent=OBG[ob]||'';fitGreet(document.getElementById('onbG'));document.getElementById('onbC2').hidden=!(chal&&ob===0);if(chal)document.getElementById('onbC2').textContent=chal.name?`${chal.name} challenges you: beat ${chal.score.toLocaleString('en-GB')} points`:`You have been challenged: beat ${chal.score.toLocaleString('en-GB')} points`;{const P=document.getElementById('onbP');if(st.h)P.innerHTML=st.h;else P.textContent=st.p}
+  document.getElementById('onbBack').hidden=ob===0;document.getElementById('onbNext').textContent=ob===STEPS.length-1?'Set sail':'Next';document.getElementById('onbSkip').style.visibility=ob===STEPS.length-1?'hidden':'visible';document.getElementById('onbRoad').hidden=true;
+  document.getElementById('onbD').innerHTML=`<span class="pg" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS.length}" aria-valuenow="${ob+1}"><i style="width:${(ob+1)/STEPS.length*100}%"></i></span>`}
+function obDraw(){if(!obOpen)return;const keep=cx;cx=obC;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,220,200);
+  cx.setTransform(3.6,0,0,3.6,110,104);STEPS[ob].d();cx.setTransform(1,0,0,1,0,0);cx=keep}
+function obClose(){resetTruck();obOpen=false;onb.hidden=true;if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(state==='paused'){state='play';return}score=0;lives=4;level=1;newLevel();state='ready';msgT=0}
+document.getElementById('onbNext').addEventListener('click',()=>{if(ob<STEPS.length-1){ob++;obRender()}else obClose()});
+document.getElementById('onbBack').addEventListener('click',()=>{if(ob>0){ob--;obRender()}});
+document.getElementById('onbSkip').addEventListener('click',obClose);
+document.getElementById('onbRoad').addEventListener('click',()=>{obOpen=false;onb.hidden=true;if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}score=0;lives=4;level=1;newLevel();roadDemo=true;startRoad()});
+document.getElementById('howB').addEventListener('click',()=>{if(state==='play')state='paused';else if(state!=='menu'&&state!=='paused'&&state!=='over')return;ov.hidden=true;ob=0;obOpen=true;onb.hidden=false;obRender();fitOnb();document.getElementById('onbNext').focus()});
+obRender();
+function pauseGame(){if(state==='play'){state='paused';show('Paused','Take a breath. The risks will wait.','Resume','')}else if(state==='paused')document.getElementById('ovB').click()}
+document.getElementById('pauseB').addEventListener('pointerdown',e=>{e.preventDefault();haptic();pauseGame()});
+// keep a script greeting on one line with at least 28px of air on each side
+function fitGreet(el){if(!el)return;el.style.fontSize='';if(!el.textContent)return;requestAnimationFrame(()=>{const room=Math.min(innerWidth,el.parentElement.getBoundingClientRect().width+0)-0,max=innerWidth-56,w=el.scrollWidth;if(w>max){const fs=parseFloat(getComputedStyle(el).fontSize);el.style.setProperty('font-size',Math.floor(fs*max/w)+'px','important')}})}
+document.querySelectorAll('.keyrows [data-act]').forEach(li=>{const go=()=>{li.dataset.act==='park'?park():pauseGame()};li.addEventListener('click',go);li.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})});
+// the score bar and boxes take the board's outer corner radius, so the shapes meet neatly
+setTimeout(setRing,300);
+// every intro step gets the same height (the tallest one), with text sitting a fixed gap above the buttons, so Next never moves and gaps stay small
+function fitOnb(){const o=document.querySelector('#onb .onb');if(!o||onb.hidden)return;const keep=ob;o.style.height='auto';let mx=0;for(let i=0;i<STEPS.length;i++){ob=i;obRender();mx=Math.max(mx,o.offsetHeight)}ob=keep;obRender();o.style.height=mx+'px'}
+fitOnb();addEventListener('resize',fitOnb);try{document.fonts.ready.then(fitOnb)}catch(_){}
+// legend (draws with the same functions on small canvases)
+const lg=document.getElementById('legend'),starI=()=>pin(15,15,1.1);
+const DESC={'Pirates':'Chase you the hardest','Cargo thieves':'After what is in your hold'};
+[...GH.map(g=>[g.name,()=>ghost(g,15,19,g.col,g.eye)]),['Christmas light: 10 points each',()=>gift(15,15,9)],['RI alert: now you hunt the risks',starI]].forEach(([n,f])=>{
+  const [nm,ds]=n.includes(':')?n.split(/:\s*/):[n,DESC[n]||''];
+  const li=document.createElement('li'),c=document.createElement('canvas');c.width=90;c.height=90;const tx=document.createElement('span');tx.innerHTML=`<b>${nm}</b><small>${ds.charAt(0).toUpperCase()+ds.slice(1)}</small>`;li.append(c,tx);lg.appendChild(li);
+  const keep=cx;cx=c.getContext('2d');cx.scale(3,3);cx.translate(15,15);cx.scale(.62,.62);cx.translate(-15,-15);f();cx=keep});
+}
+</script>
+</body>
+</html>
