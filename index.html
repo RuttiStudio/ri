@@ -811,6 +811,9 @@ body.alert .keyrows [data-act=park] .caps kbd{background:#0b1c3c!important;color
 @keyframes spBlink{0%,100%{background:#f2a5a5;box-shadow:0 0 0 0 rgba(242,165,165,.0),0 3px 0 rgba(11,28,60,.18)}50%{background:#fff;box-shadow:0 0 0 6px rgba(242,165,165,.55),0 3px 0 rgba(11,28,60,.18)}}
 body.alert .pad button.park{animation:spBlink .7s ease-in-out infinite!important}
 @media (prefers-reduced-motion:reduce){body.alert .pad button.park{animation:none!important}}
+
+/* who's who tiles: a soft tint instead of solid navy */
+@media (min-width:701px){body .wrap .info .legend li canvas{background:rgba(11,28,60,.14)!important;box-shadow:none!important}}
 </style>
 <label id="hapL" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"><input type="checkbox" switch id="hapI" tabindex="-1"></label>
 <canvas id="bgSnow" aria-hidden="true"></canvas>
@@ -926,13 +929,14 @@ function eat(){const k=P.x+','+P.y;if(!pel.has(k))return;const big=MAP[P.y][P.x]
   else{score+=10;beep(chomp++%2?520:660,.05,'square',.025)}
   if(!pel.size){state='won';msgT=0;beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300);show('The tree is lit!',`Level ${level} cleared with ${score} points. The next harbour is a little busier.`,'Next level','',true)}}
 function die(g){state='dying';dead=g;lives--;msgT=0;beep(400,.9,'sawtooth',.06,60);
-  setTimeout(()=>{if(lives<=0){state='over';saveBest();show('Game over',`${caught(g)} Final score: ${score}.${chal?(score>chal.score?` You beat ${chal.name||'the challenge'}!`:` ${chal.name||'The challenge'} is still ahead.`):''}`,'Try again','',true)}else{resetPos();state='ready';msgT=0}},1400)}
+  setTimeout(()=>{if(lives<=0){state='over';saveBest();show('Game over',`${caught(g)} Final score: ${score}.${chal?(score>chal.score?` You beat ${chal.name||'the challenge'}!`:` ${chal.name||'The challenge'} is still ahead.`):''}`,'Try again','',true)}else if(g.kind==='road'){resetPos();state='roadTip';const kb=matchMedia('(hover:hover) and (pointer:fine)').matches;show('Watch the truck!',kb?'The truck missed its stop and hit the barrier. When “Road ends ahead! Park!” flashes, press Space to park it. Keep an eye on the truck as it drives round the harbour.':'The truck missed its stop and hit the barrier. When “Road ends ahead! Park!” flashes, tap the pink P button to park it. Keep an eye on the truck as it drives round the harbour.','Got it')}else{resetPos();state='ready';msgT=0}},1400)}
 const caught=g=>({road:'Your truck missed the stop and hit the barrier.',pirate:'You were boarded by pirates.',dark:'A dark vessel came out of nowhere.',jam:'Your GPS was jammed and you lost your way.',thief:'Cargo thieves emptied your hold.'})[g.kind];
 function saveBest(){if(score>best){best=score;try{localStorage.setItem('safe-passage-best',best)}catch(e){}}}
 const ov=document.getElementById('ov');
 const ovB2=document.getElementById('ovB2');
 function show(t,p,b,g='',sh=false){document.getElementById('share').hidden=true;if(sh)setTimeout(openShare,0);document.getElementById('ovG').textContent=g;ovB2.hidden=true;document.getElementById('ovT').textContent=t;document.getElementById('ovP').textContent=p;document.getElementById('ovB').textContent=b;ov.hidden=false;document.getElementById('ovB').focus()}
 document.getElementById('ovB').addEventListener('click',()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(state==='roadTip'){ov.hidden=true;state='ready';msgT=0;return}
   if(state==='won'){level++;newLevel();ov.hidden=true;state='ready';msgT=0;return}
   if(state==='roadEnd'){if(!roadDemo)level++;newLevel();ov.hidden=true;state='ready';msgT=0;roadDemo=false;return}
   if(state==='menu'||state==='over'){score=0;lives=4;level=1;newLevel();resetTruck()}else if(state==='paused'){ov.hidden=true;state='play';return}
