@@ -1119,7 +1119,7 @@ function figTree(k,x0,y0,sc,frac,glow){// Ruth's Figma tree: 163x190 triangle, a
   k.fillStyle='#6c8b23';k.beginPath();k.moveTo(76.7,0);k.lineTo(162.5,190.4);k.lineTo(0,190.4);k.closePath();k.fill();
   const spots=[[78,62],[60,84],[96,92],[44,112],[78,108],[112,120],[30,142],[60,134],[94,142],[128,150],[20,172],[48,166],[80,170],[112,174],[142,176]],lit=Math.floor(frac*spots.length+1e-6);
   spots.forEach(([x,y],i)=>{const on=i<lit;if(on){const r=11;k.fillStyle='#ffffff';k.beginPath();k.moveTo(x,y-r);k.quadraticCurveTo(x,y,x+r*.55,y);k.quadraticCurveTo(x,y,x,y+r);k.quadraticCurveTo(x,y,x-r*.55,y);k.quadraticCurveTo(x,y,x,y-r);k.fill()}else{k.fillStyle='rgba(11,28,60,.28)';k.beginPath();k.arc(x,y,4.5,0,7);k.fill()}});
-  const full=lit>=spots.length;k.fillStyle='#fff200';k.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?32*.382:32;k.lineTo(78+Math.cos(a)*r,16+Math.sin(a)*r)}k.closePath();k.fill();
+  const full=lit>=spots.length;k.fillStyle=glow?'#9d9d69':'#fff200';k.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?32*.382:32;k.lineTo(78+Math.cos(a)*r,16+Math.sin(a)*r)}k.closePath();k.fill();
   k.restore()}
 function hudTree(){const c=document.getElementById('tree');if(!c)return;const k=c.getContext('2d'),frac=pel?1-pel.size/pelTotal:0;k.clearRect(0,0,168,208);figTree(k,2,-2+20,1,frac,true)}
 function hud(){document.body.classList.toggle('alert',!!tr.alert&&state==='play');const tg=document.getElementById('target');if(chal){tg.hidden=false;tg.textContent=chalLabel();tg.style.opacity=score>chal.score?.5:1;
