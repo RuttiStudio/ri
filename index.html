@@ -825,6 +825,9 @@ body.alert .pad button.park{animation:spBlink .7s ease-in-out infinite!important
  body .wrap .info .legend li.open small,body .wrap .info .legend li:hover small,body .wrap .info .legend li:focus-visible small{opacity:1;transform:translate(-50%,0)}
  body .wrap .info .legend li:focus-visible{outline:2px solid #0b1c3c;outline-offset:3px;border-radius:12px}
 }
+
+/* phones: swipe anywhere, also across the arrow buttons, without the page scrolling or zooming */
+@media (max-width:700px){.wrap,.pad,.pad button,#stage{touch-action:none}}
 </style>
 <label id="hapL" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"><input type="checkbox" switch id="hapI" tabindex="-1"></label>
 <canvas id="bgSnow" aria-hidden="true"></canvas>
@@ -882,6 +885,14 @@ const wall=(x,y)=>cell(x,y)==='#';
 let pel,score=0,best=0,lives=4,level=1,state='menu',fright=0,chain=0,msgT=0,dead=null,time=0;
 try{best=+localStorage.getItem('safe-passage-best')||0}catch(e){}
 // sound
+
+// phones: a short vibration for warnings (Android vibrates; on iPhone, Safari 18+ gives a light tap via a hidden switch)
+let hapticEl=null;
+function buzz(pattern){try{if(!music&&false)return;
+ if(navigator.vibrate&&navigator.vibrate(pattern))return;
+ if(!hapticEl){hapticEl=document.createElement('label');hapticEl.setAttribute('aria-hidden','true');hapticEl.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0';
+  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');hapticEl.appendChild(i);document.body.appendChild(hapticEl)}
+ const n=Array.isArray(pattern)?Math.ceil(pattern.length/2):1;for(let k=0;k<n;k++)setTimeout(()=>hapticEl.click(),k*200)}catch(e){}}
 let ac=null;
 function unlockAudio(e){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
  try{if(!ac){if(e&&e.type==='pointerdown')return;ac=new (window.AudioContext||window.webkitAudioContext)()}if(ac.state!=='running')ac.resume();
@@ -938,7 +949,7 @@ function eat(){const k=P.x+','+P.y;if(!pel.has(k))return;const big=MAP[P.y][P.x]
   if(big){score+=50;fright=Math.max(6,10-level*.7);chain=0;GH.forEach(g=>{if(g.st==='chase'){g.fr=true;if(g.p>0){g.x+=g.d[0];g.y+=g.d[1];g.p=1-g.p}g.d=[-g.d[0],-g.d[1]]}});beep(220,.35,'sawtooth',.05,880)}
   else{score+=10;beep(chomp++%2?520:660,.05,'square',.025)}
   if(!pel.size){state='won';msgT=0;beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300);show('The tree is lit!',`Level ${level} cleared with ${score} points. The next harbour is a little busier.`,'Next level','',true)}}
-function die(g){state='dying';dead=g;lives--;msgT=0;beep(400,.9,'sawtooth',.06,60);
+function die(g){state='dying';dead=g;lives--;msgT=0;beep(400,.9,'sawtooth',.06,60);buzz(260);
   setTimeout(()=>{if(lives<=0){state='over';saveBest();show('Game over',`${caught(g)} Final score: ${score}.${chal?(score>chal.score?` You beat ${chal.name||'the challenge'}!`:` ${chal.name||'The challenge'} is still ahead.`):''}`,'Try again','',true)}else if(g.kind==='road'){resetPos();state='roadTip';const kb=matchMedia('(hover:hover) and (pointer:fine)').matches;show('Watch the truck!',kb?'The truck missed its stop and hit the barrier. When “Road ends ahead! Park!” flashes, press Space to park it. Keep an eye on the truck as it drives round the harbour.':'The truck missed its stop and hit the barrier. When “Road ends ahead! Park!” flashes, tap the pink P button to park it. Keep an eye on the truck as it drives round the harbour.','Got it')}else{resetPos();state='ready';msgT=0}},1400)}
 const caught=g=>({road:'Your truck missed the stop and hit the barrier.',pirate:'You were boarded by pirates.',dark:'A dark vessel came out of nowhere.',jam:'Your GPS was jammed and you lost your way.',thief:'Cargo thieves emptied your hold.'})[g.kind];
 function saveBest(){if(score>best){best=score;try{localStorage.setItem('safe-passage-best',best)}catch(e){}}}
@@ -1063,10 +1074,10 @@ function park(){if(state!=='play'||tr.park>0||tr.cool>0)return;haptic();
   const d=tr.alert.bar-tr.s;
   if(d>ZONE){score=Math.max(0,score-50);tr.cool=.6;say('Too early! -50');beep(160,.2,'square',.05);return}
   const pts=d<PERF?300:150;score+=pts;tr.signs.push(tr.s);tr.park=1;tr.alert=null;tr.next=16+Math.random()*12;
-  pop={x:7,y:9.3,t:0,txt:(d<PERF?'Perfect stop! +':'Parked +')+pts};say(d<PERF?'Perfect stop!':'Parked safely');beep(660,.1);setTimeout(()=>beep(d<PERF?1180:880,.18),100)}
+  pop={x:7,y:9.3,t:0,txt:(d<PERF?'Perfect stop! +':'Parked +')+pts};say(d<PERF?'Perfect stop!':'Parked safely');buzz(40);beep(660,.1);setTimeout(()=>beep(d<PERF?1180:880,.18),100)}
 function updateTruck(dt){tr.msgT+=dt;if(tr.cool>0)tr.cool-=dt;if(tr.park>0){tr.park-=dt;return}
   tr.s+=tr.v*dt;
-  if(!tr.alert){tr.next-=dt;if(tr.next<=0){tr.alert={bar:tr.s+tr.v*3.4};say('Road ends ahead! Park!');beep(880,.1,'square',.05);setTimeout(()=>beep(880,.1,'square',.05),160);setTimeout(()=>beep(880,.1,'square',.05),320)}}
+  if(!tr.alert){tr.next-=dt;if(tr.next<=0){tr.alert={bar:tr.s+tr.v*3.4};say('Road ends ahead! Park!');buzz([140,90,140,90,140]);beep(880,.1,'square',.05);setTimeout(()=>beep(880,.1,'square',.05),160);setTimeout(()=>beep(880,.1,'square',.05),320)}}
   else if(tr.s>=tr.alert.bar-6){tr.s=tr.alert.bar-6;tr.alert=null;tr.next=16+Math.random()*12;die({kind:'road'})}}
 function drawFrame(){cx.clearRect(0,0,CW,CH);cx.fillStyle='#9d9d69';cx.beginPath();cx.roundRect(0,0,CW,CH,RR+ROADW/2);cx.fill()}
 const STARS=[[22,22,1],[740,30,.8],[30,400,.7],[746,380,1],[20,744,.8],[748,742,.9],[384,14,.6],[390,756,.7],[12,210,.5],[756,560,.6]];
@@ -1167,8 +1178,8 @@ document.getElementById('parkB').addEventListener('pointerdown',e=>{e.preventDef
 document.querySelectorAll('.pad button[data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();haptic();steer(b.dataset.d)}));
 let sx=0,sy=0,moved=false,down=false,onBoard=false;const st=document.getElementById('stage');
 const playing=()=>state==='play'||state==='ready'||state==='road';
-document.addEventListener('pointerdown',e=>{if(!playing()||e.target.closest('button,.ov'))return;sx=e.clientX;sy=e.clientY;moved=false;down=true;onBoard=st.contains(e.target)});
-document.addEventListener('pointermove',e=>{if(!down||state==='road')return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<16)return;
+document.addEventListener('pointerdown',e=>{if(!playing()||e.target.closest('button:not([data-d]),a,.ov,.legend'))return;sx=e.clientX;sy=e.clientY;moved=false;down=true;onBoard=st.contains(e.target)});
+document.addEventListener('pointermove',e=>{if(!down||state==='road')return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<(matchMedia('(pointer:coarse)').matches?12:16))return;
   steer(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));if(!moved)haptic();moved=true;sx=e.clientX;sy=e.clientY});
 document.addEventListener('pointerup',e=>{if(!down)return;down=false;if(moved)return;if(!onBoard)return;
   const r=cv.getBoundingClientRect(),k=CW/r.width,zx=BW/(C*T),zy=BH/(R*T);{const qx=(e.clientX-r.left)*k,qy=(e.clientY-r.top)*k;if(qx<OFF||qy<OFF||qx>CW-OFF||qy>CH-OFF){park();return}}
