@@ -806,6 +806,11 @@ body.alert .keyrows [data-act=park] .caps kbd{background:#0b1c3c!important;color
 /* desktop: slow, subtle snow on the blue sides */
 #bgSnow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0;display:none}
 @media (min-width:701px){#bgSnow{display:block}.wrap{position:relative;z-index:1}}
+
+/* truck alert: the Park / Space key blinks pink */
+@keyframes spBlink{0%,100%{background:#f2a5a5;box-shadow:0 0 0 0 rgba(242,165,165,.0),0 3px 0 rgba(11,28,60,.18)}50%{background:#fff;box-shadow:0 0 0 6px rgba(242,165,165,.55),0 3px 0 rgba(11,28,60,.18)}}
+body.alert .pad button.park{animation:spBlink .7s ease-in-out infinite!important}
+@media (prefers-reduced-motion:reduce){body.alert .pad button.park{animation:none!important}}
 </style>
 <label id="hapL" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"><input type="checkbox" switch id="hapI" tabindex="-1"></label>
 <canvas id="bgSnow" aria-hidden="true"></canvas>
