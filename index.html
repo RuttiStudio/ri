@@ -785,8 +785,30 @@ body.alert .keyrows [data-act=park] .caps kbd{background:#0b1c3c!important;color
  .gameNote.sign{margin-top:20px!important}
  .wrap{--fix:336px!important}
 }
+
+/* desktop who's who, Ruth's second sketch: six big navy tiles in a row, filling the width, names centred below */
+@media (min-width:701px){
+ body .wrap .info .legend{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:auto!important;grid-auto-flow:row!important;gap:0 1.6cqi!important}
+ body .wrap .info .legend li{flex-direction:column!important;align-items:stretch!important;gap:8px!important;text-align:center!important}
+ body .wrap .info .legend li canvas{width:100%!important;height:auto!important;aspect-ratio:1;border-radius:22%!important}
+ body .wrap .info .legend b{font-size:clamp(11px,2.5cqi,15px)!important;font-weight:600!important;line-height:1.2!important;text-wrap:balance}
+ body .wrap .info .legend small{display:none!important}
+ .gameNote.sign{margin-top:40px!important}
+ .wrap{--fix:315px!important;--gw:min(760px,calc((100svh - 2*var(--vpad) - var(--fix))*0.824))!important}
+}
+@media (min-width:701px) and (min-height:851px){.wrap{--fix:350px!important}}
+@media (min-width:701px) and (max-height:780px){
+ body .wrap .info .legend li canvas{width:100%!important;height:auto!important}
+ .gameNote.sign{margin-top:28px!important}
+ .wrap{--fix:284px!important}
+}
+
+/* desktop: slow, subtle snow on the blue sides */
+#bgSnow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0;display:none}
+@media (min-width:701px){#bgSnow{display:block}.wrap{position:relative;z-index:1}}
 </style>
 <label id="hapL" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"><input type="checkbox" switch id="hapI" tabindex="-1"></label>
+<canvas id="bgSnow" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="top"><button class="ic" id="howB" type="button" aria-label="How to play">?</button><div class="ttl"><h1>Merry Christmas</h1></div><button class="ic" id="mus" type="button" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
   <section class="card stat sv3" aria-label="Your game">
@@ -1212,6 +1234,22 @@ const DESC={'Pirates':'Chase you the hardest','Cargo thieves':'After what is in 
   const li=document.createElement('li'),c=document.createElement('canvas');c.width=90;c.height=90;const tx=document.createElement('span');tx.innerHTML=`<b>${nm}</b><small>${ds.charAt(0).toUpperCase()+ds.slice(1)}</small>`;li.append(c,tx);lg.appendChild(li);
   const keep=cx;cx=c.getContext('2d');cx.scale(3,3);cx.translate(15,15);cx.scale(.62,.62);cx.translate(-15,-15);f();cx=keep});
 }
+
+// desktop: slow, subtle snow on the light blue sides, kept clear of the game column
+(()=>{const c=document.getElementById('bgSnow');if(!c)return;const k=c.getContext('2d');let W=0,H=0,dpr=1,fl=[];
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function col(){const w=document.querySelector('.wrap');const r=w?w.getBoundingClientRect():{left:W/2,right:W/2};return [r.left-24,r.right+24]}
+ function spawn(y){const [a,b]=col();const side=Math.random()<.5;const left=Math.max(0,a),right=Math.max(0,W-b);const span=side?left:right;if(span<10)return null;
+  const x=side?Math.random()*left:b+Math.random()*right;return {x,y:y??Math.random()*H,r:1.2+Math.random()*2.6,v:8+Math.random()*16,dx:(Math.random()-.5)*6,ph:Math.random()*6.28,o:.35+Math.random()*.45}}
+ function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;k.setTransform(dpr,0,0,dpr,0,0);
+  const n=Math.round(Math.max(0,W-560)/14);fl=[];for(let i=0;i<n;i++){const f=spawn();if(f)fl.push(f)}}
+ addEventListener('resize',size);size();let last=performance.now();
+ function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;k.clearRect(0,0,W,H);k.fillStyle='#ffffff';
+  for(let i=0;i<fl.length;i++){const f=fl[i];if(!reduce){f.y+=f.v*dt;f.ph+=dt*.6;f.x+=Math.sin(f.ph)*f.dx*dt}
+   if(f.y>H+6){const g=spawn(-6);if(g)fl[i]=g;else f.y=-6;continue}
+   k.globalAlpha=f.o;k.beginPath();k.arc(f.x,f.y,f.r,0,7);k.fill()}
+  k.globalAlpha=1;if(innerWidth>700)requestAnimationFrame(tick);else{k.clearRect(0,0,W,H);setTimeout(()=>requestAnimationFrame(tick),1000)}}
+ requestAnimationFrame(tick)})();
 </script>
 </body>
 </html>
