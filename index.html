@@ -863,6 +863,13 @@ body.alert .pad button.park{animation:spBlink .7s ease-in-out infinite!important
   .pad button.pz{grid-column:4!important;height:44px!important}
   .pad button.park{grid-column:5!important;height:84px!important}
 }
+
+body.alert #c{animation:alarmShake .18s linear infinite,alarmGlow .3s ease-in-out infinite alternate;border-radius:44px}
+@keyframes alarmShake{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-2px)}100%{transform:translate(0,0)}}
+@keyframes alarmGlow{from{box-shadow:0 0 0 0 rgba(224,74,74,0)}to{box-shadow:0 0 0 8px rgba(224,74,74,.5),0 0 40px 10px rgba(242,165,165,.7)}}
+body.alert .pad button.park{background:#e04a4a!important;color:#fff!important;animation:parkPulse .3s ease-in-out infinite alternate!important}
+body.alert .pad button.park *{color:#fff!important}
+@keyframes parkPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
 </style>
 <label id="hapL" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"><input type="checkbox" switch id="hapI" tabindex="-1"></label>
 <canvas id="bgSnow" aria-hidden="true"></canvas>
@@ -1127,8 +1134,19 @@ function drawRoad(){
     const[x,y,a]=ringPt(tr.alert.bar);cx.save();cx.translate(x,y);cx.rotate(a);for(let i=0;i<5;i++){cx.fillStyle=i%2?'#a81d1d':'#fff6e6';cx.fillRect(-4,-20+i*8,8,8)}cx.restore()}
   const[x,y,a]=ringPt(tr.s);truck(x,y,a);
   if(tr.park>0){cx.fillStyle='#0b1c3c';cx.font='800 14px Inter';cx.textAlign='center';cx.fillText('z z z',x,y-22)}
-  if(tr.alert&&state==='play'){const t='Road ends ahead! Park!',w=250;cx.fillStyle='#f2a5a5';cx.beginPath();cx.roundRect(CW/2-w/2,OFF+10,w,34,17);cx.fill();cx.fillStyle='#0b1c3c';cx.font='800 17px Inter';cx.textAlign='center';cx.fillText(t,CW/2,OFF+33)}}
+  if(false){const t='',w=250;cx.fillStyle='#f2a5a5';cx.beginPath();cx.roundRect(CW/2-w/2,OFF+10,w,34,17);cx.fill();cx.fillStyle='#0b1c3c';cx.font='800 17px Inter';cx.textAlign='center';cx.fillText(t,CW/2,OFF+33)}}
 
+
+function alarmFX(){if(!(tr.alert&&state==='play'))return;const on=Math.floor(time*7)%2,p=.5+.5*Math.sin(time*14);
+ cx.save();cx.beginPath();cx.roundRect(0,0,CW,CH,RR+ROADW/2);cx.clip();
+ cx.fillStyle=`rgba(242,165,165,${.12+.18*p})`;cx.fillRect(0,0,CW,CH);
+ cx.lineWidth=14;cx.strokeStyle=on?'#e04a4a':'#0b1c3c';cx.beginPath();cx.roundRect(7,7,CW-14,CH-14,RR+ROADW/2-7);cx.stroke();
+ cx.setLineDash([22,18]);cx.lineDashOffset=-time*120;cx.lineWidth=6;cx.strokeStyle=on?'#ffffff':'#f2a5a5';cx.beginPath();cx.roundRect(7,7,CW-14,CH-14,RR+ROADW/2-7);cx.stroke();cx.setLineDash([]);
+ [[30,30],[CW-30,30],[30,CH-30],[CW-30,CH-30]].forEach(([x,y],i)=>{const lit=(Math.floor(time*8)+i)%2;cx.fillStyle=lit?'#e04a4a':'#ffffff';cx.strokeStyle='#0b1c3c';cx.lineWidth=2.5;cx.beginPath();cx.arc(x,y,lit?15:12,0,7);cx.fill();cx.stroke();
+  if(lit){cx.fillStyle='rgba(224,74,74,.3)';cx.beginPath();cx.arc(x,y,28,0,7);cx.fill()}});
+ const t='ROAD ENDS AHEAD! PARK!',sc=1+.06*p;cx.translate(CW/2,OFF+44);cx.scale(sc,sc);const w=330;
+ cx.fillStyle=on?'#e04a4a':'#f2a5a5';cx.strokeStyle='#0b1c3c';cx.lineWidth=2.5;cx.beginPath();cx.roundRect(-w/2,-24,w,48,24);cx.fill();cx.stroke();
+ cx.fillStyle=on?'#fff':'#0b1c3c';cx.font='800 20px Inter, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,0,1);cx.restore()}
 // drawing
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
 function drawMaze(){cx.fillStyle='#0b1c3c';cx.fillRect(0,0,C*T,R*T);
@@ -1165,7 +1183,7 @@ function ghost(g,px,py,col,eye,face=true){const sw=Math.sin(time*3+(g?g.hx+g.rel
     cx.fillStyle=eye;[-4.6,4.6].forEach(o=>{cx.fillRect(px+o-1.5+dx,py-3.7+dy,3,3)})}
   if(g&&face)costume(g,px,py);cx.restore()}
 let lastDraw=performance.now();
-function draw(){const n=performance.now(),dt=Math.min(.05,(n-lastDraw)/1000);lastDraw=n;drawFrame();cx.save();cx.translate(OFF,OFF);cx.scale(BW/(C*T),BH/(R*T));drawSea();cx.restore();drawRoad();hud()}
+function draw(){const n=performance.now(),dt=Math.min(.05,(n-lastDraw)/1000);lastDraw=n;drawFrame();cx.save();cx.translate(OFF,OFF);cx.scale(BW/(C*T),BH/(R*T));drawSea();cx.restore();drawRoad();alarmFX();hud()}
 function drawSea(){drawMaze();if(pel)drawPel();
   if(dest){const px=dest[0]*T+T/2,py=dest[1]*T+T/2,k=.8+.2*Math.sin(time*6);cx.strokeStyle='#f2a5a5';cx.lineWidth=2.5;cx.beginPath();cx.arc(px,py,10*k,0,7);cx.stroke();cx.beginPath();cx.arc(px,py,3,0,7);cx.fillStyle='#f2a5a5';cx.fill()}
   for(const g of GH){const[gx,gy]=pos(g),px=gx*T+T/2,py=gy*T+T/2;
@@ -1332,6 +1350,27 @@ function flashDir(n){const sp=document.querySelector('.swipePad');if(!sp||!sp.of
  sp.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)mv=true});
  sp.addEventListener('pointerup',e=>{if(mv)return;const r=sp.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
   steer(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));haptic()})})();
+</script>
+
+<canvas id="garT" class="gar" aria-hidden="true"></canvas><canvas id="garB" class="gar" aria-hidden="true"></canvas>
+<style>
+.gar{position:fixed;left:0;width:100%;height:46px;z-index:6;pointer-events:none}
+#garT{top:0}#garB{bottom:0;transform:scaleY(-1)}
+.wrap{padding-top:calc(env(safe-area-inset-top,0px) + 34px)!important;padding-bottom:44px!important}
+@media (max-height:760px){#garB{display:none}}
+.ov{padding-top:calc(env(safe-area-inset-top,0px) + 48px)!important;padding-bottom:48px!important}
+</style>
+<script>
+(()=>{const G=['#3f5f1e','#557a26','#6b9130','#83a83c','#9cbf4c'],C=['#f2a5a5','#ffffff','#ffe600'];let base=null,W=0,lights=[];const H=46,dpr=Math.min(2,devicePixelRatio||1);
+function rope(x){const sw=Math.max(120,Math.min(200,W/3));const f=(x%sw)/sw;return 12+14*Math.sin(Math.PI*f)}
+function build(){W=innerWidth;base=document.createElement('canvas');base.width=W*dpr;base.height=H*dpr;const k=base.getContext('2d');k.scale(dpr,dpr);let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ k.lineCap='round';for(let pass=0;pass<3;pass++)for(let x=-10;x<W+10;x+=pass?2.2:3){const y=rope(x);for(let n=0;n<2;n++){const a=(r()*2-1)*Math.PI*.9+(n?Math.PI:0),L=6+r()*(pass==2?6:9);k.strokeStyle=G[Math.min(4,pass+Math.floor(r()*3))];k.lineWidth=pass==2?1:1.6;k.beginPath();k.moveTo(x,y);k.lineTo(x+Math.cos(a)*L*.7,y+Math.sin(a)*L);k.stroke()}}
+ lights=[];for(let x=14,j=0;x<W;x+=30,j++)lights.push([x,rope(x)+5+((j%2)?-3:2),j])}
+function draw(t){['garT','garB'].forEach((id,bi)=>{const c=document.getElementById(id);if(!c)return;if(c.width!==W*dpr){c.width=W*dpr;c.height=H*dpr}const k=c.getContext('2d');k.setTransform(dpr,0,0,dpr,0,0);k.clearRect(0,0,W,H);k.drawImage(base,0,0,W,H);
+ const ph=Math.floor(t/450);lights.forEach(([x,y,j])=>{const col=C[(j+bi)%3],on=(ph+j)%3!==0;k.save();k.fillStyle='#0b1c3c';k.fillRect(x-1.5,y-5,3,3);if(on){k.shadowColor=col;k.shadowBlur=10}k.fillStyle=on?col:'rgba(255,255,255,.4)';k.beginPath();k.ellipse(x,y+1,3.2,4.4,0,0,7);k.fill();k.restore()})})}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=-1;function loop(t){const p=Math.floor(t/450);if(p!==last){last=p;draw(t)}if(!still)requestAnimationFrame(loop)}
+function fit(){build();last=-1;if(still)draw(0)}
+addEventListener('resize',fit);fit();requestAnimationFrame(loop)})();
 </script>
 </body>
 </html>
