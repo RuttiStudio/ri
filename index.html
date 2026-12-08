@@ -1105,10 +1105,9 @@ const ZONE=120,PERF=30;
 function resetTruck(){tr={s:SIDE*.6,v:85+6*(level-1),alert:null,signs:[],park:0,cool:0,next:11,msg:'',msgT:9}}
 function say(m){tr.msg=m;tr.msgT=0}
 function park(){if(state!=='play'||tr.park>0||tr.cool>0)return;haptic();
-  if(!tr.alert){tr.cool=.4;return}
+  if(!tr.alert)return;
   const d=tr.alert.bar-tr.s;
-  if(d>ZONE){score=Math.max(0,score-50);tr.cool=.6;say('Too early! -50');beep(160,.2,'square',.05);return}
-  const pts=d<PERF?300:150;score+=pts;tr.signs.push(tr.s);tr.park=1;tr.alert=null;tr.next=16+Math.random()*12;
+  const pts=d<PERF?300:d<=ZONE?150:75;score+=pts;tr.signs.push(tr.s);tr.park=1;tr.alert=null;tr.next=16+Math.random()*12;
   pop={x:7,y:9.3,t:0,txt:(d<PERF?'Perfect stop! +':'Parked +')+pts};say(d<PERF?'Perfect stop!':'Parked safely');buzz(40);beep(660,.1);setTimeout(()=>beep(d<PERF?1180:880,.18),100)}
 function updateTruck(dt){tr.msgT+=dt;if(tr.cool>0)tr.cool-=dt;if(tr.park>0){tr.park-=dt;return}
   tr.s+=tr.v*dt;
@@ -1269,7 +1268,7 @@ const STEPS=[
  {t:'How to steer',p:'Computer: use the arrow keys, or click on the board where you want to go. Phone: swipe anywhere, or tap on the board where you want to go.',h:'<span class="how"><b>On a computer</b>Use the <strong>arrow keys</strong>, or <strong>click</strong> on the board where you want to go.</span><span class="how"><b>On a phone</b><strong>Swipe</strong> anywhere, on the board or the steering pad, or <strong>tap</strong> on the board where you want to go.</span>',d:steerPic},
  {t:'Meet the risks',p:'Pirates chase you the hardest. The dark fleet switches off its AIS and fades out. The jammer scrambles your GPS. Cargo thieves are after your hold.',h:'<span class="risks"><span><b>Pirates</b>chase you the hardest</span><span><b>Dark fleet</b>switches off its AIS</span><span><b>Jammer</b>scrambles your GPS</span><span><b>Cargo thieves</b>are after your hold</span></span>',d:()=>{[-23,-7.7,7.7,23].forEach((x,n)=>{cx.save();cx.translate(x,2+Math.sin(time*2+n)*.8);cx.scale(.5,.5);if(n===1)cx.globalAlpha=.35+.65*Math.abs(Math.sin(time*1.3));ghost(GH[n],0,0,GH[n].col,GH[n].eye);cx.restore()})}},
  {t:'Your secret weapon: RI alerts',p:'Grab a pin and the risks turn pale for a few seconds. Now you can catch them for bonus points.',d:()=>{pin(-12,0,1.6+.12*Math.sin(time*6));ghost(null,16,2,'#e3eef2','#1f2f3a')}},
- {t:'Keep an eye on the truck',p:'A truck drives round the harbour all game. When an alert goes off, the road ends ahead: press Park (or Space) before it hits the barrier. Not too early!',d:()=>{cx.save();cx.scale(.6,.6);truck(-10,0,0);for(let i=0;i<4;i++){cx.fillStyle=i%2?'#c4122f':'#fff6e6';cx.fillRect(30,-16+i*8,7,8)}cx.restore()}},
+ {t:'Keep an eye on the truck',p:'A truck drives round the harbour all game. When an alert goes off, the road ends ahead: press Park (or Space) before it hits the barrier. Stop close to the barrier for bonus points!',d:()=>{cx.save();cx.scale(.6,.6);truck(-10,0,0);for(let i=0;i<4;i++){cx.fillStyle=i%2?'#c4122f':'#fff6e6';cx.fillRect(30,-16+i*8,7,8)}cx.restore()}},
  {t:'Light up Christmas',p:'Every light you collect goes on your tree, up by the score. Four ships, one goal: safe passage into 2027.',d:()=>{figTree(cx,-16,-21,.2,1,false)}}];
 let ob=0,obOpen=true;const OBG=['','','','','',''];const onb=document.getElementById('onb'),obC=document.getElementById('onbC').getContext('2d');
 function obRender(){const st=STEPS[ob];document.getElementById('onbS').textContent=st.k||`Step ${ob+1} of ${STEPS.length}`;document.getElementById('onbT').textContent=st.t;document.getElementById('onbG').textContent=OBG[ob]||'';fitGreet(document.getElementById('onbG'));document.getElementById('onbC2').hidden=!(chal&&ob===0);if(chal)document.getElementById('onbC2').textContent=chal.name?`${chal.name} challenges you: beat ${chal.score.toLocaleString('en-GB')} points`:`You have been challenged: beat ${chal.score.toLocaleString('en-GB')} points`;{const P=document.getElementById('onbP');if(st.h)P.innerHTML=st.h;else P.textContent=st.p}
