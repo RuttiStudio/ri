@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script>/* every AudioContext is kept here so the music can be paused with the game */(function(){var A=window.AudioContext||window.webkitAudioContext;if(!A||window.__acList)return;var L=window.__acList=[];function W(){var c=Reflect.construct(A,arguments,W);L.push(c);return c}W.prototype=A.prototype;Object.setPrototypeOf(W,A);window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W;var held=false;setInterval(function(){var p=false;try{p=!!(window.__isPaused&&window.__isPaused())}catch(e){}if(p&&!held){held=true;L.forEach(function(c){if(c.state==='running')c.suspend()})}else if(!p&&held){held=false;L.forEach(function(c){if(c.state==='suspended')c.resume()})}},120)})();</script>
 <script>try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(_){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1451,5 +1451,5 @@ html body header.top .ttlH{min-width:0;overflow:visible!important;display:flex!i
 function fit2(){const VH=(window.visualViewport&&visualViewport.height)||innerHeight,wrap=document.querySelector('.wrap');
  if(wrap){wrap.style.removeProperty('--gw');document.body.classList.remove('fitShrink')}padFit(VH);
  if(wrap&&innerWidth<=700){for(let k=0;k<4;k++){const pd=document.querySelector('.pad'),gB=document.getElementById('garB'),gb=(gB&&getComputedStyle(gB).display!=='none'&&innerWidth>700)?gB.getBoundingClientRect().height-4:8;const over=(pd?pd.getBoundingClientRect().bottom+scrollY:0)+gb-VH;if(over<=1)break;const st=document.querySelector('.stage');const cur=st?st.getBoundingClientRect().width:innerWidth;document.body.classList.add('fitShrink');wrap.style.setProperty('--gw',Math.max(230,Math.floor(cur-over*1.02-2))+'px','important');padFit(VH)}}}
-addEventListener("resize",fit2);if(window.visualViewport)visualViewport.addEventListener("resize",fit2);addEventListener("load",fit2);setTimeout(fit2,300);setTimeout(fit2,1200)})();</script></body>
+addEventListener("resize",fit2);if(window.visualViewport)visualViewport.addEventListener("resize",fit2);addEventListener("load",fit2);setTimeout(fit2,300);setTimeout(fit2,1200)})();</script><script>window.__isPaused=function(){var t=document.getElementById('ovT'),o=document.getElementById('ov');return !!(o&&!o.hidden&&t&&t.textContent==='Paused')};</script></body>
 </html>
